@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EventVerse | Event Details</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0c0c14;--surface:#13131f;--card:#191927;--border:#252538;--accent:#00e5ff;--accent2:#7c3aed;--text:#eeeef5;--muted:#5a5a7a;--green:#00d084;--red:#ff4757;--gold:#ffd700;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+.nav{position:fixed;top:0;left:0;right:0;z-index:300;height:58px;background:rgba(12,12,20,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.nav-logo .logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.nav-logo span{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;}
+.nav-logo em{color:var(--accent);font-style:normal;}
+.back-btn{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:9px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.back-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:pointer;}
+.event-hero{margin-top:58px;position:relative;height:420px;overflow:hidden;}
+.event-hero-img{width:100%;height:100%;object-fit:cover;display:block;}
+.event-hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,12,20,.3) 0%,rgba(12,12,20,.95) 100%);}
+.event-hero-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#1a0a3d,#0d1a2e);display:flex;align-items:center;justify-content:center;font-size:80px;}
+.hero-content{position:absolute;bottom:0;left:0;right:0;padding:32px;}
+.hero-category{display:inline-flex;align-items:center;gap:6px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.25);color:var(--accent);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+.hero-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;line-height:1.2;margin-bottom:16px;max-width:700px;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:16px;}
+.hero-meta-item{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(238,238,245,.8);}
+.detail-wrap{max-width:1100px;margin:0 auto;padding:36px 32px;display:grid;grid-template-columns:1fr 340px;gap:28px;}
+.detail-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:22px;}
+.detail-card-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.detail-card-title span{font-size:17px;}
+.about-text{font-size:14px;line-height:1.8;color:#c8c8d8;}
+.highlights-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.highlight-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.highlight-icon{font-size:22px;flex-shrink:0;}
+.highlight-text{font-size:13px;color:#aaa;line-height:1.4;}
+.highlight-text strong{color:var(--text);display:block;margin-bottom:2px;}
+.schedule-item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);}
+.schedule-item:last-child{border:none;}
+.schedule-time{min-width:90px;font-size:12px;font-weight:700;color:var(--accent);padding-top:2px;}
+.schedule-info .s-title{font-size:14px;font-weight:600;margin-bottom:3px;}
+.schedule-info .s-desc{font-size:12px;color:var(--muted);}
+.speakers-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.speaker-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;transition:border-color .2s;}
+.speaker-card:hover{border-color:var(--accent2);}
+.speaker-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;}
+.speaker-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.speaker-role{font-size:11px;color:var(--muted);}
+/* REGISTER CARD */
+.register-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;position:sticky;top:78px;}
+.price-display{text-align:center;padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.price-big{font-size:42px;font-weight:900;color:var(--accent);}
+.price-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.price-original{font-size:16px;color:var(--muted);text-decoration:line-through;margin-bottom:4px;}
+.price-tag{display:inline-block;background:rgba(0,208,132,.12);color:var(--green);border:1px solid rgba(0,208,132,.25);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+.register-detail{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.register-detail:last-of-type{border:none;}
+.rd-label{color:var(--muted);}
+.rd-value{font-weight:600;}
+.fill-section{margin:18px 0;}
+.fill-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.fill-bar{height:6px;background:var(--surface);border-radius:99px;overflow:hidden;}
+.fill-inner{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+.seats-left{text-align:center;margin:14px 0;font-size:13px;color:var(--muted);}
+.seats-num{color:var(--red);font-weight:800;font-size:16px;}
+.qty-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin-bottom:16px;}
+.qty-label{font-size:13px;color:var(--muted);}
+.qty-controls{display:flex;align-items:center;gap:12px;}
+.qty-btn{width:28px;height:28px;border-radius:7px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:inherit;}
+.qty-btn:hover{border-color:var(--accent);color:var(--accent);}
+.qty-num{font-size:16px;font-weight:800;min-width:20px;text-align:center;}
+.total-row{display:flex;justify-content:space-between;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:14px;}
+.total-label{color:var(--muted);}
+.total-value{font-weight:800;color:var(--accent);font-size:18px;}
+.register-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),#00b8d4);color:#000;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;}
+.register-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,229,255,.35);}
+.wishlist-btn{width:100%;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;}
+.wishlist-btn:hover{border-color:var(--accent2);color:#b98bf5;}
+.secure-badges{display:flex;justify-content:center;gap:16px;padding-top:14px;border-top:1px solid var(--border);}
+.secure-badge{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+/* PAYMENT MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:520px;position:relative;animation:modalIn .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto;}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+.form-field{margin-bottom:14px;}
+.form-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;display:block;}
+.form-input{width:100%;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+/* PAYMENT SECTION */
+.pay-section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:18px 0 12px;display:flex;align-items:center;gap:8px;}
+.pay-methods{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.pay-method{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--surface);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;}
+.pay-method:hover{border-color:var(--accent);}
+.pay-method.selected{border-color:var(--accent);background:rgba(0,229,255,.06);}
+.pay-method input[type="radio"]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;}
+.pay-method-info{flex:1;}
+.pay-method-name{font-size:13px;font-weight:700;}
+.pay-method-desc{font-size:11px;color:var(--muted);margin-top:1px;}
+.pay-method-icon{font-size:22px;}
+/* UPI FORM */
+.upi-field{display:none;padding:12px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:9px;margin-bottom:10px;}
+.upi-field.show{display:block;}
+/* CARD FORM */
+.card-field{display:none;padding:12px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:9px;margin-bottom:10px;}
+.card-field.show{display:block;}
+.modal-total{display:flex;justify-content:space-between;align-items:center;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:10px;padding:14px 16px;margin:16px 0;}
+.mt-label{font-size:13px;color:var(--muted);}
+.mt-value{font-size:20px;font-weight:800;color:var(--accent);}
+.pay-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#00b8d4);color:#000;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.pay-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,229,255,.3);}
+.pay-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+/* PROCESSING */
+.processing-overlay{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;}
+.processing-overlay.open{display:flex;}
+.processing-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px 40px;text-align:center;max-width:380px;width:100%;}
+.spinner{width:56px;height:56px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-title{font-size:18px;font-weight:700;margin-bottom:8px;}
+.processing-sub{font-size:13px;color:var(--muted);}
+/* SUCCESS */
+.success-overlay{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;}
+.success-overlay.open{display:flex;}
+.success-card{background:var(--card);border:1px solid rgba(0,208,132,.3);border-radius:24px;padding:48px 40px;text-align:center;max-width:460px;width:100%;animation:modalIn .4s cubic-bezier(.4,0,.2,1);}
+.success-icon{font-size:64px;margin-bottom:16px;}
+.success-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;color:var(--green);margin-bottom:8px;}
+.success-text{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+.ticket-box{background:linear-gradient(135deg,#0d1a2e,#1a0a3d);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;text-align:left;}
+.ticket-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--border);}
+.ticket-row:last-child{border:none;}
+.ticket-row .tk-label{color:var(--muted);}
+.ticket-row .tk-val{font-weight:700;color:var(--text);}
+.ticket-ref{text-align:center;margin:10px 0 4px;font-size:11px;color:var(--muted);}
+.ticket-ref-num{font-size:18px;font-weight:800;color:var(--accent);letter-spacing:2px;}
+.success-actions{display:flex;gap:10px;}
+.s-btn{flex:1;padding:12px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;border:none;}
+.s-btn.primary{background:var(--accent);color:#000;}
+.s-btn.primary:hover{background:#00cfeb;}
+.s-btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.s-btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;padding:10px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;transition:transform .4s cubic-bezier(.4,0,.2,1);pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:900px){.detail-wrap{grid-template-columns:1fr;}.register-card{position:static;}.speakers-grid{grid-template-columns:1fr;}.highlights-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){.hero-title{font-size:24px;}.event-hero{height:300px;}.detail-wrap{padding:20px 16px;}.form-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="goBack()">
+    <div class="logo-icon">⚡</div>
+    <span>Event<em>Verse</em></span>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back to Dashboard</button>
+  <div class="nav-avatar">SK</div>
+</nav>
+
+<div class="event-hero" id="eventHero">
+  <img class="event-hero-img" id="heroImg" src="" alt="" onerror="this.style.display='none';document.getElementById('heroPlaceholder').style.display='flex'"/>
+  <div class="event-hero-placeholder" id="heroPlaceholder" style="display:none"></div>
+  <div class="event-hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-category" id="heroCategory"></div>
+    <div class="hero-title" id="heroTitle">Loading…</div>
+    <div class="hero-meta" id="heroMeta"></div>
+  </div>
+</div>
+
+<div class="detail-wrap">
+  <div>
+    <div class="detail-card">
+      <div class="detail-card-title"><span>📋</span> About This Event</div>
+      <div class="about-text" id="aboutText"></div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-card-title"><span>✨</span> Event Highlights</div>
+      <div class="highlights-grid" id="highlightsGrid"></div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-card-title"><span>🗓️</span> Schedule</div>
+      <div id="scheduleList"></div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-card-title"><span>🎤</span> Speakers & Mentors</div>
+      <div class="speakers-grid" id="speakersGrid"></div>
+    </div>
+  </div>
+  <div>
+    <div class="register-card">
+      <div class="price-display">
+        <div class="price-tag">🎟️ LIMITED SEATS</div>
+        <div class="price-original" id="priceOriginal"></div>
+        <div class="price-big" id="priceBig">₹ —</div>
+        <div class="price-sub">per seat • Includes certificate</div>
+      </div>
+      <div class="register-detail"><span class="rd-label">📅 Date</span><span class="rd-value" id="rdDate">—</span></div>
+      <div class="register-detail"><span class="rd-label">🕐 Time</span><span class="rd-value" id="rdTime">—</span></div>
+      <div class="register-detail"><span class="rd-label">📍 Venue</span><span class="rd-value" id="rdVenue">—</span></div>
+      <div class="register-detail"><span class="rd-label">🎓 Mode</span><span class="rd-value" id="rdMode">—</span></div>
+      <div class="register-detail"><span class="rd-label">👥 Status</span><span class="rd-value" style="color:var(--green)" id="rdStatus">—</span></div>
+      <div class="fill-section">
+        <div class="fill-label"><span>Seats Filled</span><span id="fillPct">0%</span></div>
+        <div class="fill-bar"><div class="fill-inner" id="fillBar" style="width:0%"></div></div>
+      </div>
+      <div class="seats-left">Only <span class="seats-num" id="seatsLeft">—</span> seats remaining!</div>
+      <div class="qty-row">
+        <span class="qty-label">Tickets</span>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-num" id="qtyNum">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Total Amount</span>
+        <span class="total-value" id="totalAmt">₹ —</span>
+      </div>
+      <button class="register-btn" onclick="openModal()">🎟️ Register Now</button>
+      <button class="wishlist-btn" onclick="toggleWishlist()"><span id="wishlistTxt">🔖 Add to Wishlist</span></button>
+      <div class="secure-badges">
+        <div class="secure-badge">🔒 Secure Pay</div>
+        <div class="secure-badge">🏅 Certificate</div>
+        <div class="secure-badge">💰 Refundable</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRATION + PAYMENT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Complete Registration</div>
+    <div class="modal-sub" id="modalSub">Fill in your details and choose a payment method</div>
+
+    <div class="form-row">
+      <div class="form-field"><label class="form-label">First Name</label><input class="form-input" id="fFirstName" value="Swaraj" placeholder="First name"/></div>
+      <div class="form-field"><label class="form-label">Last Name</label><input class="form-input" id="fLastName" value="Kumar" placeholder="Last name"/></div>
+    </div>
+    <div class="form-field"><label class="form-label">Email Address</label><input class="form-input" id="fEmail" type="email" value="swaraj@email.com" placeholder="your@email.com"/></div>
+    <div class="form-row">
+      <div class="form-field"><label class="form-label">Phone Number</label><input class="form-input" id="fPhone" type="tel" value="+91 98765 43210"/></div>
+      <div class="form-field"><label class="form-label">College / Company</label><input class="form-input" id="fCollege" value="PSG College of Technology"/></div>
+    </div>
+
+    <div class="pay-section-title">💳 Payment Method</div>
+    <div class="pay-methods">
+      <label class="pay-method selected" id="pm-upi" onclick="selectPayMethod('upi')">
+        <input type="radio" name="payMethod" value="upi" checked/>
+        <div class="pay-method-info"><div class="pay-method-name">UPI</div><div class="pay-method-desc">Google Pay, PhonePe, Paytm, BHIM</div></div>
+        <div class="pay-method-icon">📱</div>
+      </label>
+      <label class="pay-method" id="pm-card" onclick="selectPayMethod('card')">
+        <input type="radio" name="payMethod" value="card"/>
+        <div class="pay-method-info"><div class="pay-method-name">Credit / Debit Card</div><div class="pay-method-desc">Visa, Mastercard, RuPay</div></div>
+        <div class="pay-method-icon">💳</div>
+      </label>
+      <label class="pay-method" id="pm-netbanking" onclick="selectPayMethod('netbanking')">
+        <input type="radio" name="payMethod" value="netbanking"/>
+        <div class="pay-method-info"><div class="pay-method-name">Net Banking</div><div class="pay-method-desc">All major Indian banks</div></div>
+        <div class="pay-method-icon">🏦</div>
+      </label>
+    </div>
+
+    <!-- UPI input -->
+    <div class="upi-field show" id="upiField">
+      <div class="form-field" style="margin:0"><label class="form-label">UPI ID</label><input class="form-input" id="upiId" placeholder="yourname@upi" value="swaraj@okaxis"/></div>
+    </div>
+
+    <!-- Card input -->
+    <div class="card-field" id="cardField">
+      <div class="form-field"><label class="form-label">Card Number</label><input class="form-input" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"/></div>
+      <div class="form-row">
+        <div class="form-field"><label class="form-label">Expiry (MM/YY)</label><input class="form-input" id="cardExp" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)"/></div>
+        <div class="form-field"><label class="form-label">CVV</label><input class="form-input" id="cardCvv" placeholder="•••" maxlength="3" type="password"/></div>
+      </div>
+      <div class="form-field" style="margin:0"><label class="form-label">Name on Card</label><input class="form-input" id="cardName" placeholder="SWARAJ KUMAR" value="SWARAJ KUMAR"/></div>
+    </div>
+
+    <div class="modal-total">
+      <span class="mt-label">Total Payable</span>
+      <span class="mt-value" id="modalTotal">₹ —</span>
+    </div>
+    <button class="pay-btn" id="payBtn" onclick="processPayment()">💳 Pay & Confirm</button>
+  </div>
+</div>
+
+<!-- PROCESSING OVERLAY -->
+<div class="processing-overlay" id="processingOverlay">
+  <div class="processing-card">
+    <div class="spinner"></div>
+    <div class="processing-title">Processing Payment…</div>
+    <div class="processing-sub" id="processingMsg">Please wait, do not close this window.</div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Payment Successful!</div>
+    <div class="success-text">Your seat has been confirmed. Ticket details below:</div>
+    <div class="ticket-box" id="ticketBox"></div>
+    <div class="success-actions">
+      <button class="s-btn primary" onclick="downloadTicket()">📥 Download Ticket</button>
+      <button class="s-btn ghost" onclick="goBack()">← Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EVENTS = [
+  { id:1, title:'AI & Machine Learning Workshop', date:'Sun Apr 05 2026', time:'10:00 AM - 4:00 PM', location:'Coimbatore', status:'Open', price:699, fill:58, tag:'ai', emoji:'🤖', img:'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1200&q=80', category:'AI / ML', about:'Dive deep into the world of Artificial Intelligence and Machine Learning in this hands-on, industry-led workshop. Learn practical applications, build real models, and gain insights from experienced AI practitioners. Perfect for students and professionals looking to enter or advance in the AI field.', highlights:['Hands-on model building','Industry expert sessions','Real-world datasets','Certificate of completion','Networking with AI professionals','Placement assistance'], highlightIcons:['🛠️','👨‍💼','📊','🏅','🤝','💼'], schedule:[{time:'10:00 AM',title:'Welcome & Orientation',desc:'Registration, introductions and agenda overview'},{time:'10:30 AM',title:'Intro to Machine Learning',desc:'Core concepts, algorithms and model types'},{time:'12:00 PM',title:'Lunch Break',desc:'Networking session with peers and mentors'},{time:'01:00 PM',title:'Hands-on Lab Session',desc:'Build your first ML model with Python & Scikit-learn'},{time:'03:00 PM',title:'Neural Networks Deep Dive',desc:'Architecture, backpropagation and optimization'},{time:'03:45 PM',title:'Q&A and Certificate Distribution',desc:'Open floor questions and closing ceremony'}], speakers:[{name:'Dr. Priya Nair',role:'AI Research Scientist, Google',initials:'PN'},{name:'Arjun Mehta',role:'ML Engineer, Amazon',initials:'AM'},{name:'Sneha Rao',role:'Data Scientist, Flipkart',initials:'SR'},{name:'Ravi Kumar',role:'Prof. of CS, IIT Madras',initials:'RK'}], originalPrice:999, totalSeats:200, mode:'Offline' },
+  { id:2, title:'Cyber Security Bootcamp', date:'Fri Apr 10 2026', time:'9:00 AM - 3:00 PM', location:'Coimbatore', status:'Open', price:599, fill:53, tag:'cyber', emoji:'🔐', img:'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=1200&q=80', category:'Cyber Security', about:'Master the fundamentals of cybersecurity in this intensive bootcamp. From ethical hacking to threat analysis, you will gain practical skills to protect digital assets and understand modern attack vectors.', highlights:['Ethical hacking labs','Live CTF challenges','Industry certifications prep','Hands-on penetration testing','Network security fundamentals','Career guidance'], highlightIcons:['🎯','🏆','📜','🔍','🌐','💼'], schedule:[{time:'09:00 AM',title:'Introduction to Cybersecurity',desc:'Threat landscape and security fundamentals'},{time:'10:30 AM',title:'Network Security Workshop',desc:'Firewalls, VPNs, intrusion detection systems'},{time:'12:00 PM',title:'Lunch Break',desc:''},{time:'01:00 PM',title:'Ethical Hacking Lab',desc:'Hands-on penetration testing exercises'},{time:'02:00 PM',title:'CTF Challenge',desc:'Capture the Flag competition in teams'},{time:'02:45 PM',title:'Career Q&A & Close',desc:'Career paths in cybersecurity'}], speakers:[{name:'Kiran Reddy',role:'Security Architect, Microsoft',initials:'KR'},{name:'Divya Sharma',role:'Ethical Hacker, Deloitte',initials:'DS'},{name:'Anil Verma',role:'CISO, Infosys',initials:'AV'},{name:'Pooja Iyer',role:'Bug Bounty Hunter',initials:'PI'}], originalPrice:899, totalSeats:150, mode:'Offline' },
+  { id:3, title:'Full Stack Web Development', date:'Wed Apr 15 2026', time:'10:00 AM - 5:00 PM', location:'Erode', status:'Open', price:699, fill:60, tag:'web', emoji:'💻', img:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=80', category:'Web Dev', about:'Build modern, responsive web applications from scratch in this comprehensive full-stack workshop. Cover everything from HTML/CSS fundamentals to React frontends and Node.js backends.', highlights:['Build full project','React & Node.js','Portfolio-ready output','Code review session','Git & deployment','GitHub profile boost'], highlightIcons:['🏗️','⚛️','🗂️','👀','🚀','📌'], schedule:[{time:'10:00 AM',title:'Frontend Fundamentals',desc:'HTML, CSS, Flexbox and responsive design'},{time:'11:30 AM',title:'React Deep Dive',desc:'Components, hooks, state management'},{time:'01:00 PM',title:'Lunch Break',desc:''},{time:'02:00 PM',title:'Backend with Node.js',desc:'Express, REST APIs, middleware'},{time:'03:30 PM',title:'Database Integration',desc:'MongoDB, queries and deployment'},{time:'04:30 PM',title:'Live Project Review',desc:'Code review, deployment, portfolio tips'}], speakers:[{name:'Vikram Sinha',role:'Senior Dev, Swiggy',initials:'VS'},{name:'Meera Pillai',role:'Frontend Lead, Razorpay',initials:'MP'},{name:'Suresh G',role:'Full Stack Architect',initials:'SG'},{name:'Ananya K',role:'Dev Advocate, Vercel',initials:'AK'}], originalPrice:1099, totalSeats:120, mode:'Offline' },
+  { id:4, title:'Data Science Masterclass', date:'Mon Apr 20 2026', time:'11:00 AM - 4:00 PM', location:'Chennai', status:'Open', price:650, fill:70, tag:'ai', emoji:'📊', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80', category:'Data Science', about:'Transform raw data into actionable insights with Python, Pandas and advanced visualization tools. This masterclass covers the entire data science pipeline from data collection to storytelling with data.', highlights:['Python & Pandas','Data visualization','Statistical analysis','Real datasets','Jupyter notebooks','Industry case studies'], highlightIcons:['🐍','📈','📐','🗃️','📓','🏢'], schedule:[{time:'11:00 AM',title:'Data Science Ecosystem',desc:'Python, Jupyter, Pandas overview'},{time:'12:00 PM',title:'Data Cleaning & EDA',desc:'Handling missing values, outliers and patterns'},{time:'01:00 PM',title:'Lunch Break',desc:''},{time:'02:00 PM',title:'Visualization with Matplotlib',desc:'Charts, heatmaps, dashboards'},{time:'03:00 PM',title:'Case Study Workshop',desc:'Real-world dataset analysis in teams'},{time:'03:45 PM',title:'Presentation & Close',desc:'Team presentations and Q&A'}], speakers:[{name:'Kavitha Nair',role:'Data Scientist, Zoho',initials:'KN'},{name:'Rajesh Babu',role:'Analytics Lead, Myntra',initials:'RB'},{name:'Swati Singh',role:'BI Engineer, TCS',initials:'SS'},{name:'Hari Prasad',role:'Prof. Statistics, IIM',initials:'HP'}], originalPrice:999, totalSeats:180, mode:'Offline' },
+  { id:5, title:'Cloud Computing Workshop', date:'Sat Apr 25 2026', time:'10:00 AM - 3:00 PM', location:'Bangalore', status:'Open', price:600, fill:47, tag:'web', emoji:'☁️', img:'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=1200&q=80', category:'Cloud Computing', about:'Get hands-on with AWS, Azure and Google Cloud. Learn to deploy scalable applications, manage cloud infrastructure and understand core cloud services used by modern companies.', highlights:['AWS, Azure & GCP','Deploy live apps','Cloud architecture','Cost optimization','Security in cloud','Free tier lab access'], highlightIcons:['☁️','🚀','🏛️','💰','🔐','🆓'], schedule:[{time:'10:00 AM',title:'Cloud Fundamentals',desc:'IaaS, PaaS, SaaS concepts and providers'},{time:'11:00 AM',title:'AWS Hands-on Lab',desc:'EC2, S3, Lambda and RDS'},{time:'12:30 PM',title:'Lunch Break',desc:''},{time:'01:15 PM',title:'Azure & GCP Overview',desc:'Comparing major cloud platforms'},{time:'02:00 PM',title:'Deploy a Full Application',desc:'End-to-end app deployment on cloud'},{time:'02:45 PM',title:'Cost & Security Best Practices',desc:'Optimize and secure cloud workloads'}], speakers:[{name:'Nikhil Shah',role:'Cloud Architect, AWS',initials:'NS'},{name:'Rekha M',role:'Azure Specialist, Microsoft',initials:'RM'},{name:'Deepak R',role:'GCP Engineer, Google',initials:'DR'},{name:'Preethi V',role:'DevOps Lead, Wipro',initials:'PV'}], originalPrice:899, totalSeats:160, mode:'Offline' },
+  { id:6, title:'UI/UX Design Workshop', date:'Fri May 01 2026', time:'10:00 AM - 2:00 PM', location:'Coimbatore', status:'Open', price:500, fill:35, tag:'design', emoji:'🎨', img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&q=80', category:'UI / UX Design', about:'Learn user-centered design principles and create stunning interfaces. Master Figma, learn design thinking methodology and leave with a complete UI/UX project for your portfolio.', highlights:['Figma mastery','Design thinking','Prototyping & testing','Portfolio project','Color & typography','Design systems'], highlightIcons:['🖌️','💡','📱','🗂️','🎨','📐'], schedule:[{time:'10:00 AM',title:'Design Thinking Intro',desc:'Empathize, define, ideate, prototype, test'},{time:'10:45 AM',title:'Figma Crash Course',desc:'Frames, components, auto-layout, variants'},{time:'12:00 PM',title:'Lunch Break',desc:''},{time:'12:45 PM',title:'Prototyping Workshop',desc:'Build interactive prototypes and test them'},{time:'01:30 PM',title:'Portfolio Review & Tips',desc:'Showcasing your design work effectively'}], speakers:[{name:'Anu George',role:'Senior UX Designer, Airbnb',initials:'AG'},{name:'Rahul Nambiar',role:'Product Designer, Hotstar',initials:'RN'},{name:'Smita Joshi',role:'Design Lead, Paytm',initials:'SJ'},{name:'Karthik P',role:'UI Engineer, Adobe',initials:'KP'}], originalPrice:799, totalSeats:100, mode:'Offline' },
+  { id:7, title:'Blockchain Basics Seminar', date:'Tue May 05 2026', time:'12:00 PM - 4:00 PM', location:'Madurai', status:'Open', price:450, fill:28, tag:'blockchain', emoji:'⛓️', img:'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1200&q=80', category:'Blockchain', about:'Understand the technology behind cryptocurrencies and decentralized applications. This seminar covers blockchain fundamentals, smart contracts, DeFi, NFTs and enterprise use cases.', highlights:['Blockchain fundamentals','Smart contracts','DeFi & NFTs','Hands-on demo','Enterprise use cases','Web3 career paths'], highlightIcons:['⛓️','📜','💎','🛠️','🏢','🌐'], schedule:[{time:'12:00 PM',title:'What is Blockchain?',desc:'Distributed ledger, consensus, immutability'},{time:'01:00 PM',title:'Smart Contracts & Solidity',desc:'Writing and deploying smart contracts'},{time:'02:00 PM',title:'DeFi and NFT Landscape',desc:'Real applications of Web3 technology'},{time:'03:00 PM',title:'Hands-on Demo',desc:'Deploy a token on testnet'},{time:'03:30 PM',title:'Q&A & Career Paths',desc:'How to enter the blockchain industry'}], speakers:[{name:'Vinod Kumar',role:'Blockchain Dev, Polygon',initials:'VK'},{name:'Leena Joseph',role:'Web3 Architect, Ethereum Foundation',initials:'LJ'},{name:'Aryan Gupta',role:'DeFi Researcher',initials:'AG'},{name:'Sunita Rao',role:'NFT Strategist',initials:'SR'}], originalPrice:699, totalSeats:120, mode:'Hybrid' },
+  { id:8, title:'Mobile App Development', date:'Sun May 10 2026', time:'10:00 AM - 4:00 PM', location:'Coimbatore', status:'Open', price:699, fill:55, tag:'web', emoji:'📱', img:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80', category:'Mobile Dev', about:'Build cross-platform mobile applications using React Native and Flutter. This workshop takes you from zero to a published app concept covering UI, navigation, APIs and deployment.', highlights:['React Native & Flutter','Cross-platform apps','API integration','Navigation & routing','App store deployment','Live device testing'], highlightIcons:['📱','⚡','🔌','🗺️','🚀','📲'], schedule:[{time:'10:00 AM',title:'Mobile Dev Landscape',desc:'Native vs cross-platform comparison'},{time:'10:45 AM',title:'React Native Fundamentals',desc:'Components, state, navigation'},{time:'12:30 PM',title:'Lunch Break',desc:''},{time:'01:15 PM',title:'Flutter Showcase',desc:'Dart basics and Flutter widgets'},{time:'02:30 PM',title:'API Integration Lab',desc:'Connect to REST APIs in mobile apps'},{time:'03:30 PM',title:'Deployment & Close',desc:'Publishing apps and next steps'}], speakers:[{name:'Akash Soni',role:'React Native Lead, Nykaa',initials:'AS'},{name:'Priya Menon',role:'Flutter Dev, Google',initials:'PM'},{name:'Dev Sharma',role:'iOS Engineer, Zomato',initials:'DS'},{name:'Kavya R',role:'Android Dev, Ola',initials:'KR'}], originalPrice:999, totalSeats:140, mode:'Offline' },
+  { id:9, title:'Artificial Intelligence Hackathon', date:'Fri May 15 2026', time:'9:00 AM - Next Day', location:'Chennai', status:'Open', price:800, fill:80, tag:'ai', emoji:'🏆', img:'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&q=80', category:'AI Hackathon', about:'The ultimate 24-hour AI hackathon! Teams compete to solve real-world problems using ML, computer vision and NLP. Prizes worth ₹5 lakhs, mentorship from AI veterans and hiring opportunities.', highlights:['₹5 Lakh prize pool','24-hour challenge','Team of 1-4','Mentorship sessions','Meals included','Hiring opportunities'], highlightIcons:['💰','⏰','👥','🎓','🍱','💼'], schedule:[{time:'09:00 AM',title:'Opening Ceremony',desc:'Problem statements revealed, teams formed'},{time:'10:00 AM',title:'Hacking Begins!',desc:'24 hours of intense building'},{time:'06:00 PM',title:'Mentor Check-ins',desc:'Get feedback from AI experts'},{time:'10:00 AM+1',title:'Submissions Close',desc:'Final code push and demo prep'},{time:'11:00 AM+1',title:'Presentations',desc:'3-minute demo per team to judges'},{time:'02:00 PM+1',title:'Prize Distribution',desc:'Winners announced, awards ceremony'}], speakers:[{name:'Dr. Sanjay Pai',role:'AI Director, NVIDIA',initials:'SP'},{name:'Anita Krishnan',role:'Research Scientist, OpenAI',initials:'AK'},{name:'Rohan Tiwari',role:'ML Lead, Anthropic',initials:'RT'},{name:'Fatima Sheikh',role:'AI Ethicist, Meta',initials:'FS'}], originalPrice:1200, totalSeats:250, mode:'Offline' },
+  { id:10, title:'Frontend Development Bootcamp', date:'Wed May 20 2026', time:'10:00 AM - 5:00 PM', location:'Bangalore', status:'Open', price:550, fill:42, tag:'web', emoji:'🖥️', img:'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=1200&q=80', category:'Web Dev', about:'Master modern frontend development in this intensive bootcamp. From advanced CSS to React performance optimization, Redux and testing — everything to become a skilled frontend developer.', highlights:['Advanced CSS & animations','React & Redux','Performance optimization','Testing with Jest','Accessibility (a11y)','DevTools mastery'], highlightIcons:['🎨','⚛️','⚡','🧪','♿','🔧'], schedule:[{time:'10:00 AM',title:'Advanced CSS & Animations',desc:'Grid, custom properties, keyframes, scroll-driven'},{time:'11:30 AM',title:'React Architecture',desc:'Context, custom hooks, code splitting'},{time:'01:00 PM',title:'Lunch Break',desc:''},{time:'02:00 PM',title:'State Management',desc:'Redux Toolkit, Zustand, React Query'},{time:'03:30 PM',title:'Testing & Accessibility',desc:'Jest, Testing Library, WCAG guidelines'},{time:'04:30 PM',title:'DevTools & Performance',desc:'Profiling, Lighthouse, optimization tips'}], speakers:[{name:'Maya Nair',role:'Frontend Architect, LinkedIn',initials:'MN'},{name:'Surya Dev',role:'React Core Contributor',initials:'SD'},{name:'Aisha Patel',role:'A11y Specialist, Intuit',initials:'AP'},{name:'Nitin Roy',role:'Perf Engineer, Netflix',initials:'NR'}], originalPrice:849, totalSeats:130, mode:'Offline' },
+];
+
+let currentEvent=null, qty=1, wishlistAdded=false, bookingRef='';
+
+function getEventId(){
+  const params=new URLSearchParams(window.location.search);
+  const urlId=parseInt(params.get('eventId'));
+  if(urlId) return urlId;
+  const stored=sessionStorage.getItem('eventVerseEventId');
+  return stored ? parseInt(stored) : null;
+}
+
+function loadEvent(){
+  const id=getEventId();
+  const ev=EVENTS.find(e=>e.id===id);
+  if(!ev){document.getElementById('heroTitle').textContent='Event not found.';return;}
+  currentEvent=ev;
+  document.title='EventVerse | '+ev.title;
+  document.getElementById('heroImg').src=ev.img;
+  document.getElementById('heroImg').alt=ev.title;
+  document.getElementById('heroPlaceholder').textContent=ev.emoji||'🎫';
+  document.getElementById('heroCategory').textContent=ev.category||ev.tag.toUpperCase();
+  document.getElementById('heroTitle').textContent=ev.title;
+  document.getElementById('heroMeta').innerHTML=`<span class="hero-meta-item">📅 ${ev.date}</span><span class="hero-meta-item">🕐 ${ev.time}</span><span class="hero-meta-item">📍 ${ev.location}</span><span class="hero-meta-item">👥 ${ev.status}</span>`;
+  document.getElementById('aboutText').innerHTML='<p>'+ev.about+'</p>';
+  const icons=ev.highlightIcons||[];
+  document.getElementById('highlightsGrid').innerHTML=(ev.highlights||[]).map((h,i)=>`<div class="highlight-item"><div class="highlight-icon">${icons[i]||'✅'}</div><div class="highlight-text"><strong>${h}</strong></div></div>`).join('');
+  document.getElementById('scheduleList').innerHTML=(ev.schedule||[]).map(s=>`<div class="schedule-item"><div class="schedule-time">${s.time}</div><div class="schedule-info"><div class="s-title">${s.title}</div>${s.desc?`<div class="s-desc">${s.desc}</div>`:''}</div></div>`).join('');
+  document.getElementById('speakersGrid').innerHTML=(ev.speakers||[]).map(sp=>`<div class="speaker-card"><div class="speaker-avatar">${sp.initials}</div><div><div class="speaker-name">${sp.name}</div><div class="speaker-role">${sp.role}</div></div></div>`).join('');
+  document.getElementById('priceOriginal').textContent='₹ '+(ev.originalPrice||Math.round(ev.price*1.4));
+  document.getElementById('priceBig').textContent='₹ '+ev.price;
+  document.getElementById('rdDate').textContent=ev.date;
+  document.getElementById('rdTime').textContent=ev.time;
+  document.getElementById('rdVenue').textContent=ev.location;
+  document.getElementById('rdMode').textContent=ev.mode||'Offline';
+  document.getElementById('rdStatus').textContent=ev.status;
+  document.getElementById('fillPct').textContent=ev.fill+'%';
+  document.getElementById('fillBar').style.width=ev.fill+'%';
+  const seatsLeft=Math.round((ev.totalSeats||200)*(1-ev.fill/100));
+  document.getElementById('seatsLeft').textContent=seatsLeft;
+  updateTotal();
+}
+
+function changeQty(d){qty=Math.max(1,Math.min(5,qty+d));document.getElementById('qtyNum').textContent=qty;updateTotal();}
+function updateTotal(){
+  if(!currentEvent)return;
+  const t='₹ '+(currentEvent.price*qty).toLocaleString('en-IN');
+  document.getElementById('totalAmt').textContent=t;
+  document.getElementById('modalTotal').textContent=t;
+}
+
+function toggleWishlist(){
+  wishlistAdded=!wishlistAdded;
+  document.getElementById('wishlistTxt').textContent=wishlistAdded?'🔖 Added to Wishlist ✓':'🔖 Add to Wishlist';
+  showToast(wishlistAdded?'🔖 Added to Wishlist!':'Removed from Wishlist');
+}
+
+function openModal(){
+  if(!currentEvent)return;
+  document.getElementById('modalSub').textContent='Registering for: '+currentEvent.title;
+  updateTotal();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// Payment method selector
+function selectPayMethod(method){
+  document.querySelectorAll('.pay-method').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('pm-'+method).classList.add('selected');
+  document.querySelector('#pm-'+method+' input').checked=true;
+  document.getElementById('upiField').className='upi-field'+(method==='upi'?' show':'');
+  document.getElementById('cardField').className='card-field'+(method==='card'?' show':'');
+}
+
+function formatCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();}
+function formatExpiry(el){let v=el.value.replace(/\D/g,'');if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2,4);el.value=v;}
+
+function processPayment(){
+  const name=document.getElementById('fFirstName').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  if(!name||!email||!phone){showToast('⚠️ Please fill all required fields');return;}
+  const method=document.querySelector('input[name="payMethod"]:checked').value;
+  if(method==='upi'&&!document.getElementById('upiId').value.trim()){showToast('⚠️ Enter your UPI ID');return;}
+  if(method==='card'){
+    const cn=document.getElementById('cardNum').value.replace(/\s/g,'');
+    if(cn.length<16){showToast('⚠️ Enter valid 16-digit card number');return;}
+    if(!document.getElementById('cardExp').value.match(/^\d{2}\/\d{2}$/)){showToast('⚠️ Enter valid expiry MM/YY');return;}
+    if(document.getElementById('cardCvv').value.length<3){showToast('⚠️ Enter valid CVV');return;}
+  }
+  closeModal();
+  const msgs=['Connecting to payment gateway…','Verifying payment details…','Processing transaction…','Confirming your seat…'];
+  let i=0;
+  document.getElementById('processingMsg').textContent=msgs[i];
+  document.getElementById('processingOverlay').classList.add('open');
+  const interval=setInterval(()=>{i++;if(i<msgs.length)document.getElementById('processingMsg').textContent=msgs[i];},700);
+  setTimeout(()=>{
+    clearInterval(interval);
+    document.getElementById('processingOverlay').classList.remove('open');
+    bookingRef='EV-'+new Date().getFullYear()+'-'+Math.floor(1000+Math.random()*9000);
+    const total='₹ '+(currentEvent.price*qty).toLocaleString('en-IN');
+    document.getElementById('ticketBox').innerHTML=`
+      <div class="ticket-row"><span class="tk-label">Event</span><span class="tk-val">${currentEvent.title}</span></div>
+      <div class="ticket-row"><span class="tk-label">Date</span><span class="tk-val">${currentEvent.date}</span></div>
+      <div class="ticket-row"><span class="tk-label">Venue</span><span class="tk-val">${currentEvent.location}</span></div>
+      <div class="ticket-row"><span class="tk-label">Name</span><span class="tk-val">${name} ${document.getElementById('fLastName').value}</span></div>
+      <div class="ticket-row"><span class="tk-label">Tickets</span><span class="tk-val">${qty}</span></div>
+      <div class="ticket-row"><span class="tk-label">Amount Paid</span><span class="tk-val" style="color:var(--green)">${total}</span></div>
+      <div class="ticket-ref">Booking Reference<br><span class="ticket-ref-num">${bookingRef}</span></div>`;
+    document.getElementById('successOverlay').classList.add('open');
+  },3200);
+}
+
+function downloadTicket(){
+  showToast('📥 Preparing your ticket…');
+  setTimeout(()=>{
+    // Build a simple printable ticket HTML and trigger download
+    const ev=currentEvent;
+    const name=document.getElementById('fFirstName').value+' '+document.getElementById('fLastName').value;
+    const total='₹ '+(ev.price*qty).toLocaleString('en-IN');
+    const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Ticket - ${ev.title}</title><style>body{font-family:Arial,sans-serif;background:#0c0c14;color:#eeeef5;padding:40px;max-width:500px;margin:0 auto;}h1{color:#00e5ff;font-size:22px;margin-bottom:4px;}.sub{color:#5a5a7a;margin-bottom:24px;font-size:13px;}.box{background:#191927;border:1px solid #252538;border-radius:12px;padding:24px;}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #252538;font-size:14px;}.row:last-child{border:none;}.lbl{color:#5a5a7a;}.val{font-weight:700;}.ref{text-align:center;margin-top:16px;font-size:12px;color:#5a5a7a;letter-spacing:1px;}.refnum{font-size:22px;font-weight:900;color:#00e5ff;letter-spacing:3px;display:block;margin-top:4px;}</style></head><body><h1>🎟️ EventVerse Ticket</h1><div class="sub">Your seat is confirmed!</div><div class="box"><div class="row"><span class="lbl">Event</span><span class="val">${ev.title}</span></div><div class="row"><span class="lbl">Date</span><span class="val">${ev.date}</span></div><div class="row"><span class="lbl">Time</span><span class="val">${ev.time}</span></div><div class="row"><span class="lbl">Venue</span><span class="val">${ev.location}</span></div><div class="row"><span class="lbl">Attendee</span><span class="val">${name}</span></div><div class="row"><span class="lbl">Tickets</span><span class="val">${qty}</span></div><div class="row"><span class="lbl">Amount Paid</span><span class="val" style="color:#00d084">${total}</span></div><div class="ref">Booking Reference<span class="refnum">${bookingRef}</span></div></div></body></html>`;
+    const blob=new Blob([html],{type:'text/html'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='EventVerse-Ticket-'+bookingRef+'.html';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('✅ Ticket downloaded!');
+  },800);
+}
+
+function goBack(){window.location.href='dashboard.html';}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3000);}
+
+loadEvent();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EventVerse | Welcome</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #04080f;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --accent1: #00e5ff;
+      --accent2: #7b2fff;
+      --accent3: #ff3cac;
+      --text: #f0f4ff;
+      --muted: rgba(240,244,255,0.45);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── animated background ── */
+    .bg-wrap {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.35;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 600px; height: 600px; background: var(--accent2); top: -200px; left: -150px; animation-delay: 0s; }
+    .orb2 { width: 500px; height: 500px; background: var(--accent3); bottom: -150px; right: -100px; animation-delay: -4s; }
+    .orb3 { width: 350px; height: 350px; background: var(--accent1); top: 40%; left: 55%; animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* grid overlay */
+    .bg-wrap::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    /* ── card ── */
+    .stage {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(10, 15, 30, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 56px 52px 52px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+      animation: fadeUp 0.7s cubic-bezier(.22,.68,0,1.2) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(36px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1); }
+    }
+
+    /* ── icon ring ── */
+    .icon-ring {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: conic-gradient(from 140deg, var(--accent1), var(--accent2), var(--accent3), var(--accent1));
+      padding: 3px;
+      margin-bottom: 32px;
+      animation: spin-ring 6s linear infinite;
+    }
+    @keyframes spin-ring {
+      to { filter: hue-rotate(360deg); }
+    }
+    .icon-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #0d1220;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-inner svg { width: 34px; height: 34px; }
+
+    /* ── wordmark ── */
+    .wordmark {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent1) 70%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    /* ── auth badge ── */
+    .auth-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .auth-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #34d474;
+      box-shadow: 0 0 8px #34d474;
+    }
+    .auth-badge strong { color: var(--text); font-weight: 500; }
+
+    /* ── divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 -8px 36px;
+    }
+
+    /* ── highlights ── */
+    .highlights {
+      display: flex; gap: 12px;
+      margin-bottom: 36px;
+      text-align: left;
+    }
+    .highlight {
+      flex: 1;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .highlight:hover {
+      border-color: rgba(0,229,255,0.3);
+      background: rgba(0,229,255,0.04);
+    }
+    .hl-icon { font-size: 20px; margin-bottom: 6px; }
+    .hl-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .hl-value { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+    /* ── CTA button ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      padding: 17px 28px;
+      border-radius: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(123,47,255,0.4);
+      text-decoration: none;
+    }
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(123,47,255,0.55); }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* ── footer note ── */
+    .footer-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: rgba(240,244,255,0.28);
+    }
+    .footer-note a { color: var(--accent1); text-decoration: none; }
+
+    /* ── particles ── */
+    .particle {
+      position: fixed;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--accent1);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(0) scale(1); }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-100vh) scale(0.4); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-wrap">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- Floating particles (JS-injected) -->
+
+<div class="stage">
+  <div class="card">
+
+    <!-- Icon -->
+    <div class="icon-ring">
+      <div class="icon-inner">
+        <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 17.5L13.5 24L27 10" stroke="url(#chk)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="chk" x1="7" y1="10" x2="27" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00e5ff"/>
+              <stop offset="1" stop-color="#7b2fff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+
+    <p class="wordmark">EventVerse</p>
+    <h1>You're in. Let's explore.</h1>
+    <p class="subtitle">Signed in successfully with Google. Premium workshops and curated tech events are waiting for you.</p>
+
+    <!-- Auth badge -->
+    <div class="auth-badge">
+      <span class="dot"></span>
+      Authenticated via <strong>Google OAuth</strong>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Highlights -->
+    <div class="highlights">
+      <div class="highlight">
+        <div class="hl-icon">🎟️</div>
+        <div class="hl-label">Events</div>
+        <div class="hl-value">120+</div>
+      </div>
+      <div class="highlight">
+        <div class="hl-icon">🏆</div>
+        <div class="hl-label">Workshops</div>
+        <div class="hl-value">Premium</div>
+      </div>
+      <div class="highlight">
+        <div class="hl-icon">⚡</div>
+        <div class="hl-label">Access</div>
+        <div class="hl-value">Instant</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <a href="/dashboard" class="btn">
+      Continue to Dashboard
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.75 9h10.5M9.75 4.5 14.25 9l-4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+
+    <p class="footer-note">Having trouble? <a href="#">Contact support</a></p>
+
+  </div>
+</div>
+
+<script>
+  // spawn floating particles
+  const colors = ['#00e5ff','#7b2fff','#ff3cac'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random()*100}vw;
+      bottom: ${-10 + Math.random()*20}px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${2 + Math.random()*3}px;
+      height: ${2 + Math.random()*3}px;
+      animation-duration: ${6 + Math.random()*10}s;
+      animation-delay: ${Math.random()*8}s;
+    `;
+    document.body.appendChild(p);
+  }
+</script>
+</body>
+</html>

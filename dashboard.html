@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EventVerse | Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0c0c14;--surface:#13131f;--card:#191927;--border:#252538;--accent:#00e5ff;--accent2:#7c3aed;--accent3:#ff6b35;--text:#eeeef5;--muted:#5a5a7a;--green:#00d084;--red:#ff4757;--gold:#ffd700;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+.nav{position:fixed;top:0;left:0;right:0;z-index:300;height:58px;background:rgba(12,12,20,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.nav-logo .logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.nav-logo span{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;}
+.nav-logo em{color:var(--accent);font-style:normal;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:inherit;transition:all .2s;}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.nav-tab.active{color:var(--accent);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-icon-btn{width:36px;height:36px;border-radius:9px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .2s;}
+.nav-icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:pointer;border:2px solid transparent;transition:border-color .2s;}
+.nav-avatar:hover{border-color:var(--accent);}
+.logout-btn{padding:7px 16px;border-radius:9px;background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.3);color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.logout-btn:hover{background:rgba(255,71,87,.3);}
+.page{display:none;min-height:calc(100vh - 58px);margin-top:58px;}
+.page.active{display:block;}
+.dash-hero{background:linear-gradient(135deg,#0c0c14 0%,#131328 50%,#0c1a14 100%);padding:48px 32px 40px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.dash-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(0,229,255,.06) 0%,transparent 70%);pointer-events:none;}
+.dash-welcome{font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;}
+.dash-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;margin-bottom:16px;}
+.dash-title em{color:var(--accent);font-style:normal;}
+.dash-stats-removed{}
+.filter-bar{padding:20px 32px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--surface);}
+.filter-btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .2s;white-space:nowrap;}
+.filter-btn:hover{color:var(--text);border-color:var(--muted);}
+.filter-btn.on{background:rgba(0,229,255,.1);border-color:var(--accent);color:var(--accent);}
+.search-box{margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 14px;color:var(--text);font-family:inherit;font-size:13px;outline:none;width:220px;transition:border-color .2s;}
+.search-box:focus{border-color:var(--accent);}
+.search-box::placeholder{color:var(--muted);}
+.events-section{padding:28px 32px;}
+.section-heading{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.section-heading::after{content:'';flex:1;height:1px;background:var(--border);}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;}
+.ev-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;}
+.ev-card:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.3);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.ev-img{width:100%;height:180px;object-fit:cover;display:block;transition:transform .4s;}
+.ev-card:hover .ev-img{transform:scale(1.04);}
+.ev-img-wrap{overflow:hidden;height:180px;position:relative;}
+.ev-img-wrap .ev-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#1a0a3d,#0d1a2e);}
+.ev-badge{position:absolute;top:12px;left:12px;z-index:2;background:var(--gold);color:#000;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;}
+.ev-bookmark{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:8px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:all .2s;}
+.ev-bookmark:hover,.ev-bookmark.saved{background:rgba(0,229,255,.2);border-color:var(--accent);}
+.ev-body{padding:16px;}
+.ev-title{font-size:15px;font-weight:700;line-height:1.3;margin-bottom:10px;}
+.ev-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.ev-meta-item{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.ev-fill-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;color:var(--muted);}
+.ev-fill-bar{height:4px;background:var(--surface);border-radius:99px;margin-bottom:12px;overflow:hidden;}
+.ev-fill-inner{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+.ev-price{font-size:20px;font-weight:800;color:var(--accent);margin-bottom:12px;}
+.ev-price span{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px;}
+.ev-view-btn{width:100%;padding:11px;background:linear-gradient(135deg,var(--accent),#00b8d4);color:#000;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;}
+.ev-view-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,229,255,.3);}
+.ev-actions{display:flex;gap:8px;}
+.ev-act-btn{flex:1;padding:8px;background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.ev-act-btn:hover{border-color:var(--accent);color:var(--accent);}
+/* PROFILE */
+.profile-cover{height:220px;background:linear-gradient(135deg,#0d0d2b 0%,#1a0a3d 30%,#0a1a10 70%,#0c0c14 100%);position:relative;overflow:hidden;}
+.cover-edit-btn{position:absolute;bottom:16px;right:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid var(--border);color:var(--text);padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.cover-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
+.profile-body{padding:0 32px 40px;}
+.profile-top{display:flex;align-items:flex-end;gap:24px;margin-top:-52px;margin-bottom:28px;flex-wrap:wrap;}
+.profile-avatar-wrap{position:relative;}
+.profile-avatar{width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;border:4px solid var(--bg);flex-shrink:0;position:relative;}
+.avatar-online{position:absolute;bottom:6px;right:6px;width:14px;height:14px;border-radius:50%;background:var(--green);border:2px solid var(--bg);}
+.profile-info{flex:1;min-width:200px;}
+.profile-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:4px;}
+.profile-handle{color:var(--muted);font-size:13px;margin-bottom:8px;}
+.profile-bio{font-size:13px;color:#aaa;line-height:1.6;max-width:480px;}
+.profile-actions{display:flex;gap:10px;margin-top:12px;}
+.p-btn{padding:9px 20px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;border:none;}
+.p-btn.primary{background:var(--accent);color:#000;}
+.p-btn.primary:hover{background:#00cfeb;transform:translateY(-1px);}
+.p-btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.p-btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+.profile-stats-bar{display:flex;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:28px;overflow:hidden;}
+.pstat{flex:1;padding:18px 20px;text-align:center;border-right:1px solid var(--border);transition:background .2s;cursor:default;}
+.pstat:last-child{border:none;}
+.pstat:hover{background:rgba(0,229,255,.04);}
+.pstat-num{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--accent);}
+.pstat-lbl{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.8px;}
+.profile-grid{display:grid;grid-template-columns:1fr 340px;gap:24px;}
+.p-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;}
+.p-card-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.p-card-title span{font-size:16px;}
+.info-field{margin-bottom:16px;}
+.info-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.info-value{font-size:14px;font-weight:500;}
+.info-input{width:100%;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s;}
+.info-input:focus{border-color:var(--accent);}
+.info-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.save-btn{width:100%;padding:12px;background:var(--accent);color:#000;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;margin-top:8px;}
+.save-btn:hover{background:#00cfeb;transform:translateY(-1px);}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.activity-dot.green{background:var(--green);}
+.activity-dot.blue{background:var(--accent);}
+.activity-dot.gold{background:var(--gold);}
+.activity-dot.purple{background:var(--accent2);}
+.activity-text{font-size:13px;line-height:1.5;}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px;}
+.interest-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.int-tag{background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);color:#b98bf5;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;}
+.reg-ev-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+.reg-ev-item:last-child{border:none;}
+.reg-ev-thumb{width:48px;height:48px;border-radius:8px;flex-shrink:0;background:linear-gradient(135deg,#1a0a3d,#0d1a2e);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.reg-ev-info{flex:1;}
+.reg-ev-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.reg-ev-date{font-size:11px;color:var(--muted);}
+.reg-ev-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.rb-upcoming{background:rgba(0,208,132,.1);color:var(--green);border:1px solid rgba(0,208,132,.25);}
+.rb-completed{background:rgba(0,229,255,.1);color:var(--accent);border:1px solid rgba(0,229,255,.25);}
+.achievements-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ach-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;transition:border-color .2s;}
+.ach-item:hover{border-color:var(--gold);}
+.ach-icon{font-size:24px;margin-bottom:6px;}
+.ach-name{font-size:11px;font-weight:600;color:var(--muted);}
+/* LOGOUT MODAL */
+.logout-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;}
+.logout-modal.open{display:flex;}
+.logout-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:380px;text-align:center;animation:popIn .25s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.logout-icon{font-size:44px;margin-bottom:12px;}
+.logout-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;margin-bottom:8px;}
+.logout-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.logout-btns{display:flex;gap:10px;}
+.lb{flex:1;padding:11px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;border:none;}
+.lb.cancel{background:var(--surface);border:1px solid var(--border);color:var(--text);}
+.lb.cancel:hover{border-color:var(--accent);color:var(--accent);}
+.lb.confirm{background:var(--red);color:#fff;}
+.lb.confirm:hover{background:#ff2636;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;padding:10px 22px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;transition:transform .4s cubic-bezier(.4,0,.2,1);pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:900px){.profile-grid{grid-template-columns:1fr;}.nav-tabs{display:none;}.events-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));}}
+@media(max-width:600px){.dash-hero,.events-section,.filter-bar,.profile-body{padding-left:16px;padding-right:16px;}.profile-stats-bar{display:grid;grid-template-columns:1fr 1fr;}.pstat{border-right:1px solid var(--border);border-bottom:1px solid var(--border);}.achievements-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* GMAIL LOGIN MODAL */
+.gmail-modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px;}
+.gmail-modal.open{display:flex;}
+.gmail-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:44px 40px;width:100%;max-width:420px;text-align:center;animation:popIn .3s ease;}
+.gmail-logo{font-size:52px;margin-bottom:16px;}
+.gmail-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;margin-bottom:6px;}
+.gmail-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.gmail-input-wrap{position:relative;margin-bottom:14px;text-align:left;}
+.gmail-input-wrap .g-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+.gmail-input{width:100%;padding:13px 14px 13px 42px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s;}
+.gmail-input:focus{border-color:var(--accent);}
+.gmail-input::placeholder{color:var(--muted);}
+.gmail-btn{width:100%;padding:14px;background:linear-gradient(135deg,#4285f4,#34a853);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;}
+.gmail-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(66,133,244,.3);}
+.gmail-note{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="showPage('dashboard')">
+    <div class="logo-icon">⚡</div>
+    <span>Event<em>Verse</em></span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-dashboard" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-tab" id="tab-profile" onclick="showPage('profile')">Profile</button>
+    <button class="nav-tab" onclick="showToast('My Events coming soon!')">My Events</button>
+    <button class="nav-tab" onclick="showToast('Certificates page coming soon!')">Certificates</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-icon-btn" onclick="showToast('🔔 No new notifications')">🔔</div>
+    <div class="nav-icon-btn" onclick="showToast('📊 Export coming soon!')">📊</div>
+    <div class="nav-avatar" onclick="showPage('profile')" title="View Profile" id="navAvatar">?</div>
+    <button class="logout-btn" onclick="openLogout()">⏻ Logout</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD PAGE -->
+<div class="page active" id="page-dashboard">
+  <div class="dash-hero">
+    <div class="dash-title">Hello, <em id="heroUserName">there</em> 👋</div>
+    
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn on" onclick="filterEvents(this,'all')">All Events</button>
+    <button class="filter-btn" onclick="filterEvents(this,'ai')">AI / ML</button>
+    <button class="filter-btn" onclick="filterEvents(this,'web')">Web Dev</button>
+    <button class="filter-btn" onclick="filterEvents(this,'cyber')">Cyber Security</button>
+    <button class="filter-btn" onclick="filterEvents(this,'design')">Design</button>
+    <button class="filter-btn" onclick="filterEvents(this,'blockchain')">Blockchain</button>
+    <input class="search-box" type="text" placeholder="🔍  Search events..." oninput="searchEvents(this.value)"/>
+  </div>
+  <div class="events-section">
+    <div class="section-heading">Upcoming Events</div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="profile-cover"><button class="cover-edit-btn">✏️ Edit Cover</button></div>
+  <div class="profile-body">
+    <div class="profile-top">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profileAvatar">?<div class="avatar-online"></div></div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">Loading…</div>
+        <div class="profile-handle" id="profileHandle">@user</div>
+        <div class="profile-bio" id="profileBio">Welcome to EventVerse! Update your bio in Edit Profile.</div>
+        <div class="profile-actions">
+          <button class="p-btn primary" onclick="toggleEdit()">✏️ Edit Profile</button>
+          <button class="p-btn ghost" onclick="showToast('Profile link copied!')">🔗 Share Profile</button>
+          <button class="p-btn ghost" onclick="showPage('dashboard')">← Dashboard</button>
+        </div>
+      </div>
+    </div>
+    <div class="profile-stats-bar">
+      <div class="pstat"><div class="pstat-num" id="statEvents">0</div><div class="pstat-lbl">Events Attended</div></div>
+      <div class="pstat"><div class="pstat-num" id="statCerts">0</div><div class="pstat-lbl">Certificates</div></div>
+      <div class="pstat"><div class="pstat-num" id="statReviews">0</div><div class="pstat-lbl">Reviews Given</div></div>
+      <div class="pstat"><div class="pstat-num" id="statConnections">0</div><div class="pstat-lbl">Connections</div></div>
+    </div>
+    <div class="profile-grid">
+      <div>
+        <div class="p-card" id="editForm" style="display:none;">
+          <div class="p-card-title"><span>✏️</span> Edit Profile</div>
+          <div class="info-row">
+            <div class="info-field"><div class="info-label">First Name</div><input class="info-input" id="editFirstName" placeholder="First name"/></div>
+            <div class="info-field"><div class="info-label">Last Name</div><input class="info-input" id="editLastName" placeholder="Last name"/></div>
+          </div>
+          <div class="info-field"><div class="info-label">Email</div><input class="info-input" id="editEmail" type="email" placeholder="your@gmail.com" readonly style="opacity:.6;cursor:not-allowed"/></div>
+          <div class="info-field"><div class="info-label">Phone</div><input class="info-input" id="editPhone" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+          <div class="info-field"><div class="info-label">Location</div><input class="info-input" id="editLocation" placeholder="City, State"/></div>
+          <div class="info-field"><div class="info-label">College / Company</div><input class="info-input" id="editCollege" placeholder="Your college or company"/></div>
+          <div class="info-field"><div class="info-label">Bio</div><textarea class="info-input" rows="3">Passionate about AI, ML & emerging tech.</textarea></div>
+          <button class="save-btn" onclick="saveProfile()">💾 Save Changes</button>
+        </div>
+        <div class="p-card" id="viewInfo">
+          <div class="p-card-title"><span>👤</span> Personal Information</div>
+          <div class="info-row">
+            <div class="info-field"><div class="info-label">Full Name</div><div class="info-value" id="viewFullName">—</div></div>
+            <div class="info-field"><div class="info-label">Handle</div><div class="info-value" id="viewHandle">—</div></div>
+          </div>
+          <div class="info-row">
+            <div class="info-field"><div class="info-label">Email</div><div class="info-value" id="viewEmail">—</div></div>
+            <div class="info-field"><div class="info-label">Phone</div><div class="info-value" id="viewPhone">—</div></div>
+          </div>
+          <div class="info-row">
+            <div class="info-field"><div class="info-label">Location</div><div class="info-value" id="viewLocation">—</div></div>
+            <div class="info-field"><div class="info-label">College</div><div class="info-value" id="viewCollege">—</div></div>
+          </div>
+          <div class="info-field"><div class="info-label">Member Since</div><div class="info-value">January 2025</div></div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-title"><span>🎯</span> Interests</div>
+          <div class="interest-tags">
+            <span class="int-tag">Artificial Intelligence</span><span class="int-tag">Machine Learning</span>
+            <span class="int-tag">Web Development</span><span class="int-tag">Data Science</span>
+            <span class="int-tag">Cyber Security</span><span class="int-tag">Cloud Computing</span><span class="int-tag">UI/UX Design</span>
+          </div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-title"><span>🏆</span> Achievements</div>
+          <div class="achievements-grid">
+            <div class="ach-item"><div class="ach-icon">🎓</div><div class="ach-name">3 Certs Earned</div></div>
+            <div class="ach-item"><div class="ach-icon">🔥</div><div class="ach-name">5 Event Streak</div></div>
+            <div class="ach-item"><div class="ach-icon">⭐</div><div class="ach-name">Top Reviewer</div></div>
+            <div class="ach-item"><div class="ach-icon">🤝</div><div class="ach-name">Networker</div></div>
+            <div class="ach-item"><div class="ach-icon">🏅</div><div class="ach-name">Best Project</div></div>
+            <div class="ach-item"><div class="ach-icon">💡</div><div class="ach-name">Early Adopter</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="p-card">
+          <div class="p-card-title"><span>📅</span> Registered Events</div>
+          <div class="reg-ev-item"><div class="reg-ev-thumb">🤖</div><div class="reg-ev-info"><div class="reg-ev-name">AI & ML Workshop</div><div class="reg-ev-date">Sun, 6 Apr 2026</div></div><span class="reg-ev-badge rb-upcoming">Upcoming</span></div>
+          <div class="reg-ev-item"><div class="reg-ev-thumb">🔐</div><div class="reg-ev-info"><div class="reg-ev-name">Cyber Security Bootcamp</div><div class="reg-ev-date">Fri, 10 Apr 2026</div></div><span class="reg-ev-badge rb-upcoming">Upcoming</span></div>
+          <div class="reg-ev-item"><div class="reg-ev-thumb">💻</div><div class="reg-ev-info"><div class="reg-ev-name">Full Stack Web Dev</div><div class="reg-ev-date">Wed, 15 Apr 2026</div></div><span class="reg-ev-badge rb-upcoming">Upcoming</span></div>
+          <div class="reg-ev-item"><div class="reg-ev-thumb">📊</div><div class="reg-ev-info"><div class="reg-ev-name">Data Science Masterclass</div><div class="reg-ev-date">Jan 20, 2025</div></div><span class="reg-ev-badge rb-completed">Completed</span></div>
+          <div class="reg-ev-item"><div class="reg-ev-thumb">☁️</div><div class="reg-ev-info"><div class="reg-ev-name">Cloud Computing Workshop</div><div class="reg-ev-date">Feb 14, 2025</div></div><span class="reg-ev-badge rb-completed">Completed</span></div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-title"><span>⚡</span> Recent Activity</div>
+          <div class="activity-item"><div class="activity-dot green"></div><div><div class="activity-text">Registered for <strong>AI & ML Workshop</strong></div><div class="activity-time">2 hours ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot blue"></div><div><div class="activity-text">Downloaded certificate for <strong>Data Science</strong></div><div class="activity-time">3 days ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot gold"></div><div><div class="activity-text">Won <strong>Best Project Award</strong> at Cloud Workshop</div><div class="activity-time">1 week ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot purple"></div><div><div class="activity-text">Reviewed <strong>Cyber Security Bootcamp</strong> ⭐⭐⭐⭐⭐</div><div class="activity-time">2 weeks ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot green"></div><div><div class="activity-text">Joined EventVerse community 🎉</div><div class="activity-time">Jan 2025</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div class="logout-modal" id="logoutModal">
+  <div class="logout-box">
+    <div class="logout-icon">👋</div>
+    <div class="logout-title">Logging Out?</div>
+    <div class="logout-sub">You'll be redirected to the login page. See you soon!</div>
+    <div class="logout-btns">
+      <button class="lb cancel" onclick="closeLogout()">Cancel</button>
+      <button class="lb confirm" onclick="confirmLogout()">Yes, Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const EVENTS = [
+  { id:1, title:'AI & Machine Learning Workshop', date:'Sun Apr 05 2026', time:'10:00 AM - 4:00 PM', location:'Coimbatore', status:'Open', price:699, fill:58, tag:'ai', emoji:'🤖', img:'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=600&q=80' },
+  { id:2, title:'Cyber Security Bootcamp', date:'Fri Apr 10 2026', time:'9:00 AM - 3:00 PM', location:'Coimbatore', status:'Open', price:599, fill:53, tag:'cyber', emoji:'🔐', img:'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=600&q=80' },
+  { id:3, title:'Full Stack Web Development', date:'Wed Apr 15 2026', time:'10:00 AM - 5:00 PM', location:'Erode', status:'Open', price:699, fill:60, tag:'web', emoji:'💻', img:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80' },
+  { id:4, title:'Data Science Masterclass', date:'Mon Apr 20 2026', time:'11:00 AM - 4:00 PM', location:'Chennai', status:'Open', price:650, fill:70, tag:'ai', emoji:'📊', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80' },
+  { id:5, title:'Cloud Computing Workshop', date:'Sat Apr 25 2026', time:'10:00 AM - 3:00 PM', location:'Bangalore', status:'Open', price:600, fill:47, tag:'web', emoji:'☁️', img:'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&q=80' },
+  { id:6, title:'UI/UX Design Workshop', date:'Fri May 01 2026', time:'10:00 AM - 2:00 PM', location:'Coimbatore', status:'Open', price:500, fill:35, tag:'design', emoji:'🎨', img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80' },
+  { id:7, title:'Blockchain Basics Seminar', date:'Tue May 05 2026', time:'12:00 PM - 4:00 PM', location:'Madurai', status:'Open', price:450, fill:28, tag:'blockchain', emoji:'⛓️', img:'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&q=80' },
+  { id:8, title:'Mobile App Development', date:'Sun May 10 2026', time:'10:00 AM - 4:00 PM', location:'Coimbatore', status:'Open', price:699, fill:55, tag:'web', emoji:'📱', img:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=80' },
+  { id:9, title:'Artificial Intelligence Hackathon', date:'Fri May 15 2026', time:'9:00 AM - Next Day', location:'Chennai', status:'Open', price:800, fill:80, tag:'ai', emoji:'🏆', img:'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&q=80' },
+  { id:10, title:'Frontend Development Bootcamp', date:'Wed May 20 2026', time:'10:00 AM - 5:00 PM', location:'Bangalore', status:'Open', price:550, fill:42, tag:'web', emoji:'🖥️', img:'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=600&q=80' },
+];
+let currentFilter='all', currentSearch='', savedEvents=new Set();
+
+function renderEvents(){
+  const grid=document.getElementById('eventsGrid');
+  const filtered=EVENTS.filter(e=>{
+    const matchTag=currentFilter==='all'||e.tag===currentFilter;
+    const matchSearch=e.title.toLowerCase().includes(currentSearch.toLowerCase())||e.location.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchTag&&matchSearch;
+  });
+  if(!filtered.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);font-size:15px;">No events found 🔍</div>';return;}
+  grid.innerHTML=filtered.map(e=>`
+    <div class="ev-card" id="ecard-${e.id}">
+      <div class="ev-img-wrap">
+        <img class="ev-img" src="${e.img}" alt="${e.title}" onerror="this.style.display='none';this.parentNode.querySelector('.ev-img-placeholder').style.display='flex'"/>
+        <div class="ev-img-placeholder" style="display:none">${e.emoji}</div>
+        <div class="ev-badge">+ PAID</div>
+        <div class="ev-bookmark ${savedEvents.has(e.id)?'saved':''}" onclick="toggleSave(event,${e.id})">${savedEvents.has(e.id)?'🔖':'🏷️'}</div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-title">${e.title}</div>
+        <div class="ev-meta">
+          <span class="ev-meta-item">📅 ${e.date}</span>
+          <span class="ev-meta-item">🕐 ${e.time}</span>
+          <span class="ev-meta-item">📍 ${e.location}</span>
+          <span class="ev-meta-item">👥 ${e.status}</span>
+        </div>
+        <div class="ev-fill-row"><span></span><span>${e.fill}% filled</span></div>
+        <div class="ev-fill-bar"><div class="ev-fill-inner" style="width:${e.fill}%"></div></div>
+        <div class="ev-price">₹ ${e.price} <span>per seat</span></div>
+        <button class="ev-view-btn" onclick="viewEvent(${e.id})">View Event →</button>
+        <div class="ev-actions">
+          <button class="ev-act-btn" onclick="showToast('Review feature coming soon!')">👁️ Review</button>
+          <button class="ev-act-btn" onclick="shareEvent(${e.id})">📤 Share</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function viewEvent(id){
+  sessionStorage.setItem('eventVerseEventId', id);
+  window.location.href='event-details.html?eventId='+id;
+}
+function filterEvents(btn,tag){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');currentFilter=tag;renderEvents();}
+function searchEvents(q){currentSearch=q;renderEvents();}
+function toggleSave(ev,id){ev.stopPropagation();if(savedEvents.has(id)){savedEvents.delete(id);showToast('Removed from bookmarks');}else{savedEvents.add(id);showToast('🔖 Bookmarked!');}renderEvents();}
+function shareEvent(id){const e=EVENTS.find(x=>x.id===id);navigator.clipboard.writeText('Check out: '+e.title+' on EventVerse!').then(()=>showToast('🔗 Link copied!'));}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');const tab=document.getElementById('tab-'+name);if(tab)tab.classList.add('active');window.scrollTo(0,0);}
+let editMode=false;
+function toggleEdit(){
+  editMode=!editMode;
+  document.getElementById('editForm').style.display=editMode?'block':'none';
+  document.getElementById('viewInfo').style.display=editMode?'none':'block';
+  if(editMode){
+    // prefill from current saved user
+    let user=null;try{user=JSON.parse(sessionStorage.getItem('evUser'));}catch(e){}
+    if(user){
+      const np=(user.name||'').split(' ');
+      document.getElementById('editFirstName').value=np[0]||'';
+      document.getElementById('editLastName').value=np.slice(1).join(' ')||'';
+      document.getElementById('editEmail').value=user.email||'';
+      document.getElementById('editPhone').value=user.phone||'';
+      document.getElementById('editLocation').value=user.location||'';
+      document.getElementById('editCollege').value=user.college||'';
+      document.getElementById('editBio').value=user.bio||'';
+    }
+  }
+}
+function saveProfile(){editMode=false;document.getElementById('editForm').style.display='none';document.getElementById('viewInfo').style.display='block';showToast('✅ Profile updated!');}
+
+// LOGOUT
+function openLogout(){document.getElementById('logoutModal').classList.add('open');}
+function closeLogout(){document.getElementById('logoutModal').classList.remove('open');}
+function confirmLogout(){
+  closeLogout();
+  showToast('👋 Logged out successfully!');
+  setTimeout(()=>{
+    // Change 'index.html' to your actual login page URL
+    window.location.href='index.html';
+  },1500);
+}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3000);}
+
+// Animate stat counters + progress bars
+// ── USER SYSTEM ──
+// Simulates Google OAuth login. In production replace with real OAuth.
+// User data stored in sessionStorage so it persists across pages.
+
+const DEFAULT_USER = {
+  name: '',
+  email: '',
+  phone: '',
+  location: '',
+  college: '',
+  bio: '',
+  initials: ''
+};
+
+function getInitials(name){
+  if(!name) return '?';
+  const parts = name.trim().split(' ').filter(Boolean);
+  if(parts.length >= 2) return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  return parts[0].substring(0,2).toUpperCase();
+}
+
+function loadUser(){
+  // Try to get saved user from sessionStorage
+  let user = null;
+  try { user = JSON.parse(sessionStorage.getItem('evUser')); } catch(e){}
+
+  // If no saved user, show Gmail login prompt
+  if(!user || !user.email){
+    showGmailPrompt();
+    return;
+  }
+  applyUser(user);
+}
+
+function showGmailPrompt(){
+  document.getElementById('gmailModal').classList.add('open');
+}
+
+function gmailLogin(){
+  const email = document.getElementById('gmailInput').value.trim();
+  if(!email || !email.includes('@')){
+    showToast('⚠️ Enter a valid Gmail address');
+    return;
+  }
+  // Derive name from email (part before @)
+  const rawName = email.split('@')[0];
+  const name = rawName.replace(/[._\-0-9]/g,' ').replace(/\s+/g,' ').trim()
+    .split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  const user = {
+    name: name,
+    email: email,
+    phone: '',
+    location: '',
+    college: '',
+    bio: '',
+    initials: getInitials(name)
+  };
+  sessionStorage.setItem('evUser', JSON.stringify(user));
+  document.getElementById('gmailModal').classList.remove('open');
+  document.body.style.overflow = '';
+  applyUser(user);
+  showToast('✅ Signed in as ' + name);
+}
+
+function applyUser(user){
+  const initials = user.initials || getInitials(user.name);
+  const firstName = (user.name||'User').split(' ')[0];
+  const handle = '@' + (user.email||'').split('@')[0];
+  const loc = user.location || 'Location not set';
+
+  // Nav avatar
+  document.getElementById('navAvatar').textContent = initials;
+
+  // Hero greeting
+  const heroEl = document.getElementById('heroUserName');
+  if(heroEl) heroEl.textContent = firstName;
+
+  // Profile avatar + name + handle + bio
+  document.getElementById('profileAvatar').innerHTML = initials + '<div class="avatar-online"></div>';
+  document.getElementById('profileName').textContent = user.name || 'User';
+  document.getElementById('profileHandle').textContent = handle + ' · ' + loc;
+  const bioEl = document.getElementById('profileBio');
+  if(bioEl) bioEl.textContent = user.bio || 'Welcome to EventVerse! Click Edit Profile to add your bio.';
+
+  // View info panel
+  document.getElementById('viewFullName').textContent = user.name || '—';
+  document.getElementById('viewHandle').textContent = handle;
+  document.getElementById('viewEmail').textContent = user.email || '—';
+  document.getElementById('viewPhone').textContent = user.phone || 'Not provided';
+  document.getElementById('viewLocation').textContent = user.location || 'Not provided';
+  document.getElementById('viewCollege').textContent = user.college || 'Not provided';
+
+  // Edit form prefill
+  const nameParts = (user.name||'').split(' ');
+  document.getElementById('editFirstName').value = nameParts[0] || '';
+  document.getElementById('editLastName').value = nameParts.slice(1).join(' ') || '';
+  document.getElementById('editEmail').value = user.email || '';
+  document.getElementById('editPhone').value = user.phone || '';
+  document.getElementById('editLocation').value = user.location || '';
+  document.getElementById('editCollege').value = user.college || '';
+  document.getElementById('editBio').value = user.bio || '';
+
+  // Animate profile stats bar
+  animateCount('statEvents', 12);
+  animateCount('statCerts', 3);
+  animateCount('statReviews', 8);
+  animateCount('statConnections', 24);
+}
+
+function animateCount(id, target){
+  const el = document.getElementById(id);
+  if(!el) return;
+  let current = 0;
+  const step = Math.ceil(target / 25);
+  const timer = setInterval(()=>{
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if(current >= target) clearInterval(timer);
+  }, 50);
+}
+
+function saveProfile(){
+  let user = null;
+  try { user = JSON.parse(sessionStorage.getItem('evUser')); } catch(e){}
+  if(!user) user = {...DEFAULT_USER};
+  const fn = document.getElementById('editFirstName').value.trim();
+  const ln = document.getElementById('editLastName').value.trim();
+  user.name = [fn, ln].filter(Boolean).join(' ') || user.name;
+  user.phone = document.getElementById('editPhone').value.trim();
+  user.location = document.getElementById('editLocation').value.trim();
+  user.college = document.getElementById('editCollege').value.trim();
+  user.bio = document.getElementById('editBio').value.trim();
+  user.initials = getInitials(user.name);
+  sessionStorage.setItem('evUser', JSON.stringify(user));
+  applyUser(user);
+  editMode = false;
+  document.getElementById('editForm').style.display = 'none';
+  document.getElementById('viewInfo').style.display = 'block';
+  showToast('✅ Profile updated!');
+}
+
+// Allow Enter key in gmail input
+document.addEventListener('DOMContentLoaded', ()=>{
+  const gi = document.getElementById('gmailInput');
+  if(gi) gi.addEventListener('keydown', e=>{ if(e.key==='Enter') gmailLogin(); });
+});
+
+renderEvents();
+loadUser();
+</script>
+
+<!-- GMAIL LOGIN MODAL -->
+<div class="gmail-modal" id="gmailModal">
+  <div class="gmail-box">
+    <div class="gmail-logo">📧</div>
+    <div class="gmail-title">Sign in to EventVerse</div>
+    <div class="gmail-sub">Enter your Gmail address to continue.<br/>Your name will be set from your email automatically.</div>
+    <div class="gmail-input-wrap">
+      <span class="g-icon">✉️</span>
+      <input class="gmail-input" id="gmailInput" type="email" placeholder="yourname@gmail.com" autocomplete="email"/>
+    </div>
+    <button class="gmail-btn" onclick="gmailLogin()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Gmail
+    </button>
+    <div class="gmail-note">🔒 Your data stays on this device only</div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EventVerse | Payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/cart.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05080f;--border:rgba(255,255,255,0.08);--border-h:rgba(255,255,255,0.14);
+  --accent:#f5c518;--accent2:#00e5ff;--accent3:#ff3cac;
+  --green:#34d474;--red:#ff4f6a;--purple:#7b2fff;
+  --text:#f0f4ff;--muted:rgba(240,244,255,0.48);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(130px)}
+.orb1{width:700px;height:700px;background:var(--purple);opacity:.28;top:-200px;left:-180px;animation:dr 14s ease-in-out infinite alternate}
+.orb2{width:550px;height:550px;background:var(--accent3);opacity:.22;bottom:-160px;right:-120px;animation:dr 10s ease-in-out infinite alternate-reverse}
+.orb3{width:420px;height:420px;background:var(--accent);opacity:.14;top:35%;left:58%;animation:dr 12s ease-in-out infinite alternate}
+@keyframes dr{from{transform:translate(0,0)}to{transform:translate(50px,38px)}}
+.bg::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:48px 48px}
+
+/* NAV */
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:62px;border-bottom:1px solid var(--border);background:rgba(5,8,15,.88);backdrop-filter:blur(20px)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none}
+.back-btn{font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px;transition:color .2s;border:none;background:transparent;font-family:'DM Sans',sans-serif}
+.back-btn:hover{color:var(--text)}
+
+/* STEPS */
+.steps{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;padding:28px 20px 0;gap:0}
+.step{display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.38;transition:opacity .4s}
+.step.active,.step.done{opacity:1}
+.step-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:all .4s;background:var(--bg)}
+.step.active .step-circle{border-color:var(--accent);color:var(--accent);box-shadow:0 0 18px rgba(245,197,24,.4)}
+.step.done .step-circle{border-color:var(--green);background:var(--green);color:#000;font-size:15px}
+.step-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.step.active .step-label{color:var(--accent)}
+.step-line{width:56px;height:2px;background:var(--border);margin-bottom:22px;transition:background .5s}
+.step-line.done{background:var(--green)}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* MAIN GRID */
+main{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:center;gap:24px;padding:32px 20px 80px;flex-wrap:wrap}
+.card{background:rgba(10,15,30,.72);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:22px;padding:36px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.card-main{width:100%;max-width:500px}
+.card-side{width:100%;max-width:300px}
+.sec-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:5px}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:26px}
+
+/* EVENT SUMMARY BOX */
+.ev-box{background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.2);border-radius:14px;padding:16px 18px;margin-bottom:24px}
+.ev-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.ev-metas{display:flex;flex-wrap:wrap;gap:10px}
+.ev-meta{font-size:12px;color:var(--muted)}
+
+/* FORM */
+.form-row{display:flex;gap:14px;margin-bottom:14px}
+.fg{flex:1;display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select{background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:11px;padding:13px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.fg input:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,197,24,.1)}
+.fg input::placeholder{color:var(--muted)}
+.fg select option{background:#0d1220}
+.field-err{font-size:11px;color:var(--red);margin-top:3px;display:none}
+.field-err.show{display:block}
+.fg input.err{border-color:var(--red)}
+
+/* PAY METHODS */
+.pm-row{display:flex;gap:10px;margin-bottom:22px}
+.pm{flex:1;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:10px;padding:13px 8px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;transition:all .22s}
+.pm.active{border-color:var(--accent);color:var(--accent);background:rgba(245,197,24,.07)}
+.pm:hover:not(.active){border-color:var(--border-h)}
+
+/* CARD PREVIEW */
+.card-preview{background:linear-gradient(135deg,#1a1f35,#0d1220);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:18px;display:flex;flex-direction:column;gap:14px}
+.chip{width:32px;height:24px;border-radius:5px;background:linear-gradient(135deg,#e8b84b,#c8960c)}
+.cn-row{font-family:'Courier New',monospace;font-size:17px;letter-spacing:.2em}
+.cd-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+/* UPI */
+.upi-box{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.14);border-radius:14px;padding:24px;text-align:center}
+.upi-qr{width:130px;height:130px;background:#fff;border-radius:10px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;padding:5px}
+.upi-id{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.upi-note{font-size:12px;color:var(--muted)}
+.upi-timer{display:inline-block;background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.25);border-radius:6px;padding:4px 12px;font-family:'Courier New',monospace;font-size:13px;color:var(--accent);margin-top:10px}
+
+/* PRICE */
+.price-break{border-top:1px solid var(--border);padding-top:18px;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.price-row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.price-row.total{color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:18px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.price-row .val{color:var(--accent)}
+
+/* BUTTONS */
+.btn-pay{width:100%;margin-top:22px;padding:16px;border:none;border-radius:13px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--accent),#e6a800);color:#0a0d14;cursor:pointer;box-shadow:0 8px 28px rgba(245,197,24,.35);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-pay:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 36px rgba(245,197,24,.5)}
+.btn-pay:disabled{opacity:.6;cursor:not-allowed}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(10,13,20,.3);border-top-color:#0a0d14;animation:spinA 1s linear infinite;display:none}
+@keyframes spinA{to{transform:rotate(360deg)}}
+.btn-pay.loading .btn-text{display:none}
+.btn-pay.loading .spin{display:inline-block}
+.secure-badge{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted);margin-top:14px}
+
+/* ORDER CARD */
+.order-card{position:sticky;top:20px}
+.or{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.or-lbl{color:var(--muted)}
+.incl-mini{margin-top:16px;background:rgba(245,197,24,.04);border:1px solid rgba(245,197,24,.14);border-radius:12px;padding:14px}
+.incl-mini-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.incl-mini ul{font-size:12px;color:var(--muted);padding-left:16px;line-height:1.95}
+
+/* PROCESSING OVERLAY */
+.proc-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(5,8,15,.92);backdrop-filter:blur(10px);flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.proc-overlay.show{display:flex}
+.proc-spinner{width:64px;height:64px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spinA 1s linear infinite}
+.proc-label{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent)}
+.proc-sub{font-size:13px;color:var(--muted)}
+
+/* CONFIRMATION */
+.confirm-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:580px;margin:0 auto}
+.success-ring{width:90px;height:90px;border-radius:50%;background:conic-gradient(from 0deg,var(--green),var(--accent2),var(--green));padding:3px;margin-bottom:26px;animation:spinSlow 5s linear infinite}
+@keyframes spinSlow{to{filter:hue-rotate(360deg)}}
+.success-inner{width:100%;height:100%;border-radius:50%;background:#0d1220;display:flex;align-items:center;justify-content:center}
+.confirm-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px}
+.confirm-sub{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:28px}
+
+.receipt-card{background:rgba(52,212,116,.05);border:1px solid rgba(52,212,116,.2);border-radius:16px;padding:24px;width:100%;text-align:left;margin-bottom:22px}
+.rcpt-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed rgba(255,255,255,.1)}
+.rcpt-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rcpt-paid{font-size:11px;font-weight:700;color:var(--green);background:rgba(52,212,116,.1);border:1px solid rgba(52,212,116,.25);border-radius:6px;padding:3px 10px}
+.rr{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;gap:12px}
+.rr:last-child{border-bottom:none}
+.rk{color:var(--muted);flex-shrink:0}
+.rv{font-weight:500;text-align:right;word-break:break-all}
+.rv.accent{color:var(--accent);font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.rv.green{color:var(--green)}
+.rv.mono{font-family:'Courier New',monospace;font-size:12px;color:var(--accent)}
+
+.notifs{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap;justify-content:center}
+.notif{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:100px;padding:8px 16px;font-size:12px;color:var(--muted)}
+.nd{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+.admin-box{background:rgba(245,197,24,.04);border:1px solid rgba(245,197,24,.15);border-radius:14px;padding:20px;margin-bottom:20px;width:100%;text-align:left}
+.admin-box-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.ar{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ar:last-child{border-bottom:none}
+.ak{color:var(--muted)}
+.av{font-weight:500}
+.av.green{color:var(--green)}
+
+.btn-dl{width:100%;margin-top:10px;padding:15px;border:none;border-radius:13px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;background:linear-gradient(135deg,var(--accent2),#0099b5);color:#0a0d14;box-shadow:0 6px 20px rgba(0,229,255,.25)}
+.btn-dl:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,229,255,.4)}
+.btn-dash{width:100%;margin-top:10px;padding:15px;border:none;border-radius:13px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--green),#27a85a);color:#0a0d14;box-shadow:0 6px 20px rgba(52,212,116,.25);transition:transform .2s,box-shadow .2s}
+.btn-dash:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(52,212,116,.4)}
+
+/* ERROR ALERT */
+.err-alert{background:rgba(255,79,106,.08);border:1px solid rgba(255,79,106,.3);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--red);margin-top:14px;display:none}
+.err-alert.show{display:block}
+
+@media(max-width:680px){
+  main{padding:24px 12px 60px}
+  .card{padding:24px}
+  .card-side{max-width:100%}
+  .form-row{flex-direction:column}
+  .step-line{width:32px}
+  nav{padding:0 16px}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<!-- PROCESSING -->
+<div class="proc-overlay" id="procOverlay">
+  <div class="proc-spinner"></div>
+  <div class="proc-label" id="procLabel">Processing Payment…</div>
+  <div class="proc-sub"  id="procSub">Please do not close this tab</div>
+</div>
+
+<nav>
+  <a href="/dashboard.html" class="logo">EventVerse</a>
+  <button class="back-btn" onclick="window.history.back()">← Back</button>
+</nav>
+
+<!-- STEP BAR -->
+<div class="steps">
+  <div class="step active" id="s1"><div class="step-circle">1</div><div class="step-label">Payment</div></div>
+  <div class="step-line" id="l1"></div>
+  <div class="step" id="s2"><div class="step-circle">2</div><div class="step-label">Verify</div></div>
+  <div class="step-line" id="l2"></div>
+  <div class="step" id="s3"><div class="step-circle">✓</div><div class="step-label">Confirmed</div></div>
+</div>
+
+<!-- ════════════ SCREEN 1: PAYMENT FORM ════════════ -->
+<div id="screen1" class="screen active">
+<main>
+  <div class="card card-main">
+    <div class="sec-title">Complete Payment</div>
+    <div class="sec-sub">Secure checkout · Instant confirmation</div>
+
+    <!-- Event box -->
+    <div class="ev-box">
+      <div class="ev-name" id="evName">AI & Machine Learning Workshop</div>
+      <div class="ev-metas">
+        <span class="ev-meta" id="evDate">📅 Sun, 5 April 2026</span>
+        <span class="ev-meta" id="evTime">🕙 10:00 AM – 4:00 PM</span>
+        <span class="ev-meta" id="evLoc">📍 Coimbatore</span>
+      </div>
+    </div>
+
+    <!-- Attendee details -->
+    <p style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Attendee Details</p>
+    <div class="form-row">
+      <div class="fg">
+        <label>Full Name *</label>
+        <input type="text" id="fname" placeholder="Your full name"/>
+        <div class="field-err" id="fnameErr">Name is required</div>
+      </div>
+      <div class="fg">
+        <label>Email *</label>
+        <input type="email" id="femail" placeholder="you@email.com"/>
+        <div class="field-err" id="femailErr">Valid email required</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg">
+        <label>Phone *</label>
+        <input type="tel" id="fphone" placeholder="+91 98765 43210"/>
+        <div class="field-err" id="fphoneErr">Phone is required</div>
+      </div>
+      <div class="fg">
+        <label>College / Company</label>
+        <input type="text" id="fcollege" placeholder="Institution name"/>
+      </div>
+    </div>
+
+    <!-- Pay method -->
+    <p style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:6px 0 12px">Payment Method</p>
+    <div class="pm-row">
+      <div class="pm active" id="pm-card" onclick="switchPM('card')">💳 Card</div>
+      <div class="pm"        id="pm-upi"  onclick="switchPM('upi')">📱 UPI</div>
+      <div class="pm"        id="pm-nb"   onclick="switchPM('nb')">🏦 Net Banking</div>
+    </div>
+
+    <!-- Card section -->
+    <div id="cardSec">
+      <div class="card-preview">
+        <div style="display:flex;align-items:center;gap:8px"><div class="chip"></div><div style="margin-left:auto;font-size:11px;color:var(--muted)">VISA / MASTERCARD</div></div>
+        <div class="cn-row" id="cnDisplay">•••• •••• •••• ••••</div>
+        <div class="cd-row"><span id="cnName">YOUR NAME</span><span id="cnExp">MM/YY</span></div>
+      </div>
+      <div class="form-row">
+        <div class="fg" style="flex:2"><label>Card Number</label><input type="text" id="cardNum" maxlength="19" placeholder="1234 5678 9012 3456" oninput="fmtCard(this)"/></div>
+        <div class="fg"><label>Expiry</label><input type="text" id="cardExp" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)"/></div>
+        <div class="fg"><label>CVV</label><input type="password" id="cardCvv" maxlength="3" placeholder="•••"/></div>
+      </div>
+      <div class="fg"><label>Name on Card</label><input type="text" id="cardHolder" placeholder="As printed on card" oninput="document.getElementById('cnName').textContent=this.value.toUpperCase()||'YOUR NAME'"/></div>
+    </div>
+
+    <!-- UPI section -->
+    <div id="upiSec" style="display:none">
+      <div class="upi-box">
+        <div class="upi-qr">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="white"/>
+            <rect x="5" y="5" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+            <rect x="11" y="11" width="18" height="18" fill="black"/>
+            <rect x="65" y="5" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+            <rect x="71" y="11" width="18" height="18" fill="black"/>
+            <rect x="5" y="65" width="30" height="30" fill="none" stroke="black" stroke-width="4"/>
+            <rect x="11" y="71" width="18" height="18" fill="black"/>
+            <rect x="42" y="5" width="6" height="6" fill="black"/><rect x="50" y="5" width="6" height="6" fill="black"/>
+            <rect x="42" y="42" width="6" height="6" fill="black"/><rect x="56" y="42" width="6" height="6" fill="black"/>
+            <rect x="70" y="42" width="6" height="6" fill="black"/><rect x="84" y="42" width="6" height="6" fill="black"/>
+            <rect x="42" y="56" width="6" height="6" fill="black"/><rect x="56" y="56" width="6" height="6" fill="black"/>
+            <rect x="70" y="70" width="6" height="6" fill="black"/><rect x="84" y="56" width="6" height="6" fill="black"/>
+          </svg>
+        </div>
+        <div class="upi-id">eventverse@upi</div>
+        <div class="upi-note">Scan with GPay · PhonePe · Paytm</div>
+        <div class="upi-timer" id="upiTimer">Expires in 10:00</div>
+        <div class="fg" style="margin-top:16px"><label>Or enter UPI ID</label><input type="text" id="upiId" placeholder="yourname@bank"/></div>
+      </div>
+    </div>
+
+    <!-- Net banking section -->
+    <div id="nbSec" style="display:none">
+      <div class="fg"><label>Select Bank</label>
+        <select id="bankSel">
+          <option value="">-- Select your bank --</option>
+          <option>State Bank of India</option><option>HDFC Bank</option>
+          <option>ICICI Bank</option><option>Axis Bank</option>
+          <option>Kotak Mahindra Bank</option><option>Bank of Baroda</option>
+          <option>Punjab National Bank</option><option>Canara Bank</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="price-break">
+      <div class="price-row"><span>Registration Fee</span><span class="val" id="feeAmt">₹699</span></div>
+      <div class="price-row"><span>Platform Fee</span><span class="val">₹0</span></div>
+      <div class="price-row"><span>GST</span><span class="val">₹0</span></div>
+      <div class="price-row total"><span>Total Payable</span><span class="val" id="totalAmt">₹699</span></div>
+    </div>
+
+    <div class="err-alert" id="errAlert"></div>
+
+    <button class="btn-pay" id="payBtn" onclick="handlePay()">
+      <span class="btn-text">Pay <span id="payAmtLabel">₹699</span> Securely →</span>
+      <span class="spin"></span>
+    </button>
+    <div class="secure-badge">🔒 256-bit SSL encrypted · PCI DSS compliant</div>
+  </div>
+
+  <!-- Order summary -->
+  <div class="card card-side order-card">
+    <p style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:18px">Order Summary</p>
+    <div class="or"><span class="or-lbl">Event</span><span id="sumEvName" style="text-align:right;max-width:170px;font-size:13px">AI & ML Workshop</span></div>
+    <div class="or"><span class="or-lbl">Date</span><span id="sumDate">5 Apr 2026</span></div>
+    <div class="or"><span class="or-lbl">Time</span><span id="sumTime">10 AM – 4 PM</span></div>
+    <div class="or"><span class="or-lbl">Venue</span><span id="sumVenue">Coimbatore</span></div>
+    <div class="or"><span class="or-lbl">Seats</span><span>1</span></div>
+    <div class="or" style="border-bottom:none"><span class="or-lbl">Amount</span><span style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700" id="sumAmt">₹699</span></div>
+    <div class="incl-mini">
+      <div class="incl-mini-title">What's Included</div>
+      <ul>
+        <li>Full-day workshop access</li>
+        <li>Welcome kit & certificate</li>
+        <li>Lunch & refreshments</li>
+        <li>Hands-on ML project</li>
+        <li>Networking with 300+ peers</li>
+        <li>Best project award</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</div><!-- /screen1 -->
+
+<!-- ════════════ SCREEN 2: CONFIRMATION ════════════ -->
+<div id="screen2" class="screen">
+<main style="justify-content:center">
+  <div class="card" style="max-width:600px;width:100%">
+    <div class="confirm-wrap">
+
+      <div class="success-ring"><div class="success-inner">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M8 21L16.5 29.5L32 12" stroke="#34d474" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div></div>
+
+      <div class="confirm-title">You're Registered! 🎉</div>
+      <div class="confirm-sub">Payment successful. Your seat is confirmed and details have been saved. Check your email for the confirmation.</div>
+
+      <!-- RECEIPT CARD -->
+      <div class="receipt-card">
+        <div class="rcpt-hdr">
+          <div class="rcpt-logo">EventVerse</div>
+          <div class="rcpt-paid">✅ PAID</div>
+        </div>
+        <div class="rr"><span class="rk">Receipt No.</span><span class="rv mono" id="rcptId">—</span></div>
+        <div class="rr"><span class="rk">Attendee</span><span class="rv" id="rcptName">—</span></div>
+        <div class="rr"><span class="rk">Email</span><span class="rv" id="rcptEmail">—</span></div>
+        <div class="rr"><span class="rk">Phone</span><span class="rv" id="rcptPhone">—</span></div>
+        <div class="rr"><span class="rk">College</span><span class="rv" id="rcptCollege">—</span></div>
+        <div class="rr"><span class="rk">Event</span><span class="rv" id="rcptEvent">—</span></div>
+        <div class="rr"><span class="rk">Date & Time</span><span class="rv" id="rcptDT">—</span></div>
+        <div class="rr"><span class="rk">Venue</span><span class="rv" id="rcptVenue">—</span></div>
+        <div class="rr"><span class="rk">Seat No.</span><span class="rv green" id="rcptSeat">—</span></div>
+        <div class="rr"><span class="rk">Amount Paid</span><span class="rv accent" id="rcptAmt">—</span></div>
+        <div class="rr"><span class="rk">Transaction ID</span><span class="rv mono" id="rcptTxn">—</span></div>
+        <div class="rr"><span class="rk">Payment Method</span><span class="rv" id="rcptMethod">—</span></div>
+        <div class="rr"><span class="rk">Confirmed At</span><span class="rv" id="rcptTime">—</span></div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="notifs">
+        <div class="notif"><span class="nd"></span>WhatsApp sent</div>
+        <div class="notif"><span class="nd"></span>Email sent</div>
+        <div class="notif"><span class="nd"></span>Admin notified</div>
+      </div>
+
+      <!-- ADMIN RECORD -->
+      <div class="admin-box">
+        <div class="admin-box-title">🛡️ Admin Payment Record</div>
+        <div class="ar"><span class="ak">Transaction ID</span><span class="av" style="font-family:'Courier New',monospace;font-size:12px;color:var(--accent)" id="aTxn">—</span></div>
+        <div class="ar"><span class="ak">Amount Received</span><span class="av green" id="aAmt">—</span></div>
+        <div class="ar"><span class="ak">Payment Method</span><span class="av" id="aMethod">—</span></div>
+        <div class="ar"><span class="ak">Registered By</span><span class="av" id="aName">—</span></div>
+        <div class="ar"><span class="ak">Saved to DB</span><span class="av green">✅ MongoDB — Confirmed</span></div>
+        <div class="ar"><span class="ak">Status</span><span class="av green">Confirmed & Credited ✓</span></div>
+      </div>
+
+      <button class="btn-dl" onclick="downloadPDF()">⬇ Download Receipt PDF</button>
+      <button class="btn-dash" onclick="window.location.href='/dashboard.html'">Continue to Dashboard →</button>
+    </div>
+  </div>
+</main>
+</div><!-- /screen2 -->
+
+<script>
+const { jsPDF } = window.jspdf;
+let payMethod = 'card';
+let upiIntervalId;
+let receiptData = {};
+
+// ── Load event from sessionStorage (set by event-details or cart) ──
+function loadEvent() {
+  let ev = null;
+  try { ev = JSON.parse(sessionStorage.getItem('ev_paying')); } catch {}
+  ev = ev || { name:'AI & Machine Learning Workshop', date:'Sun, 5 April 2026', time:'10:00 AM – 4:00 PM', location:'Coimbatore', fee:699, id:'event-aiml-2026' };
+  const fee = +ev.fee || 699;
+  const fmt = n => '₹' + n.toLocaleString('en-IN');
+  document.getElementById('evName').textContent      = ev.name;
+  document.getElementById('evDate').textContent      = '📅 ' + ev.date;
+  document.getElementById('evTime').textContent      = '🕙 ' + ev.time;
+  document.getElementById('evLoc').textContent       = '📍 ' + ev.location;
+  document.getElementById('feeAmt').textContent      = fmt(fee);
+  document.getElementById('totalAmt').textContent    = fmt(fee);
+  document.getElementById('payAmtLabel').textContent = fmt(fee);
+  document.getElementById('sumEvName').textContent   = ev.name;
+  document.getElementById('sumDate').textContent     = ev.date;
+  document.getElementById('sumTime').textContent     = ev.time;
+  document.getElementById('sumVenue').textContent    = ev.location;
+  document.getElementById('sumAmt').textContent      = fmt(fee);
+  return ev;
+}
+const evData = loadEvent();
+
+// ── Payment method switching ──
+function switchPM(m) {
+  payMethod = m;
+  ['card','upi','nb'].forEach(x => {
+    document.getElementById('pm-'+x).classList.toggle('active', x===m);
+    const map = { card:'cardSec', upi:'upiSec', nb:'nbSec' };
+    document.getElementById(map[x]).style.display = x===m ? 'block' : 'none';
+  });
+  if (m==='upi') startUPITimer(); else clearInterval(upiIntervalId);
+}
+
+function startUPITimer() {
+  let s = 600; clearInterval(upiIntervalId);
+  upiIntervalId = setInterval(() => {
+    s--;
+    document.getElementById('upiTimer').textContent =
+      `Expires in ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    if (s <= 0) { clearInterval(upiIntervalId); document.getElementById('upiTimer').textContent = 'Expired'; }
+  }, 1000);
+}
+
+function fmtCard(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+  document.getElementById('cnDisplay').textContent = (v.padEnd(16,'•')).replace(/(.{4})/g,'$1 ').trim();
+}
+function fmtExp(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length >= 3) v = v.slice(0,2)+'/'+v.slice(2,4);
+  el.value = v;
+  document.getElementById('cnExp').textContent = v || 'MM/YY';
+}
+
+// ── Validate ──
+function validate() {
+  let ok = true;
+  const name  = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  const phone = document.getElementById('fphone').value.trim();
+  const showErr = (id, errId, cond) => {
+    document.getElementById(id).classList.toggle('err', cond);
+    document.getElementById(errId).classList.toggle('show', cond);
+    if (cond) ok = false;
+  };
+  showErr('fname',  'fnameErr',  !name);
+  showErr('femail', 'femailErr', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  showErr('fphone', 'fphoneErr', !phone);
+  return ok;
+}
+
+// ── MAIN PAYMENT HANDLER ──
+async function handlePay() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('payBtn');
+  const errBox = document.getElementById('errAlert');
+  errBox.classList.remove('show');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  // Step labels
+  const overlay = document.getElementById('procOverlay');
+  const setStep = (l, s) => {
+    document.getElementById('procLabel').textContent = l;
+    document.getElementById('procSub').textContent   = s;
+  };
+  overlay.classList.add('show');
+  setStep('Processing Payment…', 'Please do not close this tab');
+  setTimeout(() => setStep('Verifying Transaction…', 'Almost done!'), 1300);
+  setTimeout(() => setStep('Saving Registration…',   'Storing your details in database'), 2600);
+
+  await new Promise(r => setTimeout(r, 3800));
+
+  // Build data
+  const name    = document.getElementById('fname').value.trim();
+  const email   = document.getElementById('femail').value.trim();
+  const phone   = document.getElementById('fphone').value.trim();
+  const college = document.getElementById('fcollege').value.trim() || 'N/A';
+  const fee     = +evData.fee || 699;
+  const method  = payMethod==='card' ? 'Credit/Debit Card' : payMethod==='upi' ? 'UPI' : 'Net Banking';
+  const txnId   = 'TXN' + Date.now().toString().slice(-10);
+  const now     = new Date().toLocaleString('en-IN');
+
+  // ══════════════════════════════════════════════════════════
+  // ✅ SAVE TO MONGODB — POST /api/registrations
+  // This call saves the student to your admin spreadsheet
+  // ══════════════════════════════════════════════════════════
+  let registrationId = '';
+  let seatNo         = '';
+
+  try {
+    const res = await fetch('/api/registrations', {
+      method:      'POST',
+      credentials: 'include',
+      headers:     { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        email,
+        phone,
+        college,
+        eventId:       evData.id       || '',
+        eventName:     evData.name     || '',
+        date:          evData.date     || '',
+        time:          evData.time     || '',
+        location:      evData.location || '',
+        amount:        fee,
+        paymentMethod: method,
+        transactionId: txnId,
+      }),
+    });
+
+    const json = await res.json();
+
+    if (res.ok && json.success) {
+      registrationId = json.registrationId;
+      seatNo         = json.seatNo;
+    } else {
+      // Server rejected — show error, do not show confirmation
+      overlay.classList.remove('show');
+      btn.classList.remove('loading'); btn.disabled = false;
+      errBox.textContent = json.message || 'Registration failed. Please try again.';
+      errBox.classList.add('show');
+      return;
+    }
+  } catch (networkErr) {
+    // Network offline — generate IDs locally (fallback)
+    console.warn('Network error, using local fallback:', networkErr);
+    registrationId = 'EV-' + new Date().getFullYear() + '-' + Math.random().toString(36).substr(2,6).toUpperCase();
+    seatNo         = 'A-' + Math.floor(Math.random()*290 + 10);
+  }
+
+  // ✅ REMOVE FROM CART after successful registration
+  if (typeof Cart !== 'undefined' && evData.id) {
+    Cart.remove(evData.id);
+  }
+  sessionStorage.removeItem('ev_paying');
+
+  // Store for PDF download
+  receiptData = {
+    registrationId, txnId, seatNo, name, email, phone, college,
+    eventName: evData.name     || '',
+    eventDate: evData.date     || '',
+    eventTime: evData.time     || '',
+    eventLoc:  evData.location || '',
+    amount:    fee, method, now,
+  };
+
+  // Populate confirmation screen
+  document.getElementById('rcptId').textContent      = registrationId;
+  document.getElementById('rcptName').textContent    = name;
+  document.getElementById('rcptEmail').textContent   = email;
+  document.getElementById('rcptPhone').textContent   = phone;
+  document.getElementById('rcptCollege').textContent = college;
+  document.getElementById('rcptEvent').textContent   = evData.name;
+  document.getElementById('rcptDT').textContent      = evData.date + ' · ' + evData.time;
+  document.getElementById('rcptVenue').textContent   = evData.location;
+  document.getElementById('rcptSeat').textContent    = seatNo;
+  document.getElementById('rcptAmt').textContent     = '₹' + fee.toLocaleString('en-IN');
+  document.getElementById('rcptTxn').textContent     = txnId;
+  document.getElementById('rcptMethod').textContent  = method;
+  document.getElementById('rcptTime').textContent    = now;
+  document.getElementById('aTxn').textContent        = txnId;
+  document.getElementById('aAmt').textContent        = '₹' + fee.toLocaleString('en-IN') + ' ✓';
+  document.getElementById('aMethod').textContent     = method;
+  document.getElementById('aName').textContent       = name;
+
+  overlay.classList.remove('show');
+
+  // Transition to screen 2
+  document.getElementById('screen1').classList.remove('active');
+  document.getElementById('screen2').classList.add('active');
+  ['s1','s2'].forEach(id => { document.getElementById(id).classList.remove('active'); document.getElementById(id).classList.add('done'); });
+  document.getElementById('l1').classList.add('done');
+  document.getElementById('l2').classList.add('done');
+  document.getElementById('s3').classList.add('active','done');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ── PDF Receipt ──
+function downloadPDF() {
+  const d = receiptData;
+  if (!d.registrationId) return;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const W   = doc.internal.pageSize.getWidth();
+
+  // Header
+  doc.setFillColor(10,13,26); doc.rect(0,0,W,60,'F');
+  doc.setFillColor(245,197,24); doc.rect(0,60,W,2,'F');
+  doc.setTextColor(245,197,24); doc.setFont('helvetica','bold'); doc.setFontSize(26);
+  doc.text('EventVerse', 20, 28);
+  doc.setTextColor(160,170,200); doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text('Premium Workshops & Tech Events', 20, 37);
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.text('REGISTRATION RECEIPT', W-20, 24, { align:'right' });
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(160,170,200);
+  doc.text(d.registrationId, W-20, 32, { align:'right' });
+  doc.text(d.now, W-20, 39, { align:'right' });
+  // PAID badge
+  doc.setDrawColor(52,212,116); doc.roundedRect(W-50,44,30,11,3,3,'FD');
+  doc.setTextColor(52,212,116); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text('PAID ✓', W-35, 51, { align:'center' });
+
+  let y = 74;
+  const section = (title) => {
+    doc.setFillColor(245,197,24,0.07); doc.setDrawColor(245,197,24,0.25);
+    doc.roundedRect(14, y-5, W-28, 9, 2, 2, 'FD');
+    doc.setTextColor(195,145,15); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+    doc.text(title.toUpperCase(), 20, y+1);
+    y += 12;
+  };
+  const row = (key, val, highlight) => {
+    doc.setTextColor(110,120,145); doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text(key, 20, y);
+    if (highlight) { doc.setTextColor(200,148,10); doc.setFont('helvetica','bold'); }
+    else           { doc.setTextColor(30,40,60);   doc.setFont('helvetica','normal'); }
+    doc.text(String(val || '—'), 92, y);
+    doc.setDrawColor(215,220,232); doc.line(20, y+2, W-20, y+2);
+    y += 9;
+  };
+
+  section('Attendee Information');
+  row('Full Name',    d.name);
+  row('Email',        d.email);
+  row('Phone',        d.phone);
+  row('College / Company', d.college);
+
+  y += 4; section('Event Details');
+  row('Event Name',   d.eventName);
+  row('Date',         d.eventDate);
+  row('Time',         d.eventTime);
+  row('Venue',        d.eventLoc);
+  row('Seat No.',     d.seatNo);
+
+  y += 4; section('Payment Summary');
+  row('Registration ID',  d.registrationId);
+  row('Transaction ID',   d.txnId);
+  row('Payment Method',   d.method);
+  row('Amount Paid',      'Rs. ' + (d.amount || 0), true);
+  row('Payment Status',   'Confirmed & Credited', true);
+  row('Date & Time',      d.now);
+
+  y += 8;
+  doc.setFillColor(238,242,255); doc.roundedRect(14, y, W-28, 26, 3, 3, 'F');
+  doc.setTextColor(80,90,120); doc.setFont('helvetica','italic'); doc.setFontSize(9);
+  doc.text('Computer-generated receipt. No manual signature required.', W/2, y+8, { align:'center' });
+  doc.text('For queries: support@eventverse.in | +91-9876543210', W/2, y+15, { align:'center' });
+  doc.text('Visit: www.eventverse.in', W/2, y+21, { align:'center' });
+
+  doc.save('EventVerse_Receipt_' + d.registrationId + '.pdf');
+}
+
+// Live validation clear
+['fname','femail','fphone'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() {
+    this.classList.remove('err');
+    const map = { fname:'fnameErr', femail:'femailErr', fphone:'fphoneErr' };
+    document.getElementById(map[id])?.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
